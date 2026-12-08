@@ -1,12 +1,39 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/logs/logs"
+    "pages/library/library",
+    "pages/plan/plan",
+    "pages/analysis/analysis"
   ],
   "window": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "Weixin",
-    "navigationBarBackgroundColor": "#ffffff"
+    "navigationBarTitleText": "拾页英语",
+    "navigationBarBackgroundColor": "#faf9f4",
+    "backgroundColor": "#faf9f4"
+  },
+  "tabBar": {
+    "color": "#64748b",
+    "selectedColor": "#3049a5",
+    "backgroundColor": "#faf9f4",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "今日"
+      },
+      {
+        "pagePath": "pages/library/library",
+        "text": "知识库"
+      },
+      {
+        "pagePath": "pages/plan/plan",
+        "text": "计划"
+      },
+      {
+        "pagePath": "pages/analysis/analysis",
+        "text": "学情"
+      }
+    ]
   },
   "style": "v2",
   "componentFramework": "glass-easel",
