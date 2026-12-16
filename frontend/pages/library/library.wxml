@@ -1,2 +1,22 @@
 <!--pages/library/library.wxml-->
-<view>我的知识库</view>
+<view class="page">
+  <view class="between">
+    <text class="page-title">我的知识库</text>
+    <text class="link">＋ 录入</text>
+  </view>
+
+  <view class="section row gap">
+    <view class="card equal bg-red">错题</view>
+    <view class="card equal bg-yellow">阅读技巧</view>
+  </view>
+
+  <view class="section row gap">
+    <view class="card equal bg-green">听力片段</view>
+    <view class="card equal bg-purple">写作句型</view>
+  </view>
+
+  <view class="section row gap">
+    <view class="card equal bg-blue">翻译表达</view>
+    <view class="card equal bg-orange">语境生词</view>
+  </view>
+</view>
