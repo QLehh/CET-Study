@@ -1,6 +1,166 @@
-/* 全局基础样式 */
+
+/* ==============================
+   1. 全局主题与基础样式
+   ============================== */
+
 page {
-  background-color: #faf9f4;
-  color: #19283d;
+  --color-primary: #3049a5;
+  --color-bg: #faf9f4;
+  --color-text: #19283d;
+  --color-muted: #64748b;
+  --color-border: #e2e3de;
+  --color-white: #ffffff;
+  --color-dark: #151d35;
+  --color-accent: #ffe394;
+  --color-primary-light: #e9edff;
+  --color-red: #f5d7d7;
+  --color-yellow: #f7e6ac;
+  --color-green: #d1eae3;
+  --color-purple: #e4d9f2;
+  --color-blue: #d5e5f7;
+  --color-orange: #f7dec5;
+  
+    /* 功能状态色 */
+  --color-success: #278578;
+  --color-warning: #b58a26;
+  --color-danger: #c45165;
+
+  --space-page: 28rpx;
+  --space-section: 32rpx;
+  --space-card: 24rpx;
+  --space-gap: 16rpx;
+
+  --radius-card: 24rpx;
+  --radius-small: 14rpx;
+
+  background-color: var(--color-bg);
+  color: var(--color-text);
   font-size: 28rpx;
+  line-height: 1.5;
 }
+
+view, text, image, button, input, scroll-view {
+  box-sizing: border-box;
+}
+
+/* ==============================
+   2. 公共页面布局
+   ============================== */
+
+.page {
+  padding: 20rpx var(--space-page) 32rpx;
+}
+
+.section {
+  margin-top: var(--space-section);
+}
+
+
+.row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+}
+
+.between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.equal {
+  flex: 1;
+  min-width: 0;
+}
+
+.gap {
+  gap: var(--space-gap);
+}
+
+/* ==============================
+   3. 公共文字样式
+   ============================== */
+
+.page-title {
+  font-size: 38rpx;
+  font-weight: bold;
+}
+
+.section-title {
+  font-size: 34rpx;
+  font-weight: bold;
+}
+
+.subtitle {
+  font-size: 24rpx;
+  color: var(--color-muted);
+}
+
+.link {
+  font-size: 24rpx;
+  color: var(--color-primary);
+}
+
+.number {
+  font-size: 64rpx;
+  font-weight: bold;
+  line-height: 1.2;
+}
+
+/* ==============================
+   4. 公共卡片
+   ============================== */
+
+.card {
+  padding: var(--space-card);
+  border-radius: var(--radius-card);
+  background-color: var(--color-white);
+}
+
+.outline-card {
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.primary-card {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+/* ==============================
+   5. 功能辅助背景色
+   ============================== */
+
+.bg-red    { background-color: var(--color-red); }
+.bg-yellow { background-color: var(--color-yellow); }
+.bg-green  { background-color: var(--color-green); }
+.bg-purple { background-color: var(--color-purple); }
+.bg-blue   { background-color: var(--color-blue); }
+.bg-orange { background-color: var(--color-orange); }
+
+/* ==============================
+   6. 公共按钮
+   ============================== */
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  font-size: 28rpx;
+  font-weight: bold;
+  border-radius: var(--radius-small);
+  padding: 18rpx 24rpx;
+  text-align: center;
+}
+
+

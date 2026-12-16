@@ -1,5 +1,72 @@
 Page({
   data: {
-    days: 8
+    // 备考信息
+    dateText: '12月4日 · 周五',
+    examName: '六级备考',
+    remainingDays: 8,
+
+    // 今日学习任务
+    reviewCount: 12,
+    reviewDetail: '听力 4 · 生词 3 · 其他 5',
+    practiceCount: 3,
+    practiceDetail: '听力 · 阅读 · 翻译',
+
+    // 快捷录入入口
+    captureActions: [
+      { id: 'audio', icon: '♫', title: '导入音频' },
+      { id: 'manual', icon: '✎', title: '手动记一条' }
+    ],
+
+    // 学习计划
+    plan: {
+      practiceMinutes: 25,
+      reviewMinutes: 20,
+      reason: '听力还差27分，今天先练转折后的关键信息。'
+    },
+
+    streakDays: 6
+  },
+  openEntry(e) {
+    const action = e.currentTarget.dataset.action
+  
+    // 已存在的 TabBar 页面
+    const tabRoutes = {
+      plan: '/pages/plan/plan',
+      stats: '/pages/stats/stats'
+    }
+  
+    if (tabRoutes[action]) {
+      wx.switchTab({
+        url: tabRoutes[action],
+        fail: (err) => {
+          console.error(err)
+          wx.showToast({
+            title: '页面跳转失败',
+            icon: 'none'
+          })
+        }
+      })
+      return
+    }
+  
+    // 尚未实现的功能入口
+    const names = {
+      review: '开始复习',
+      practice: '开始练习',
+      photo: '拍照整理',
+      audio: '导入音频',
+      manual: '手动录入',
+      capture: '全部录入方式',
+      exam: '备考设置',
+      reminder: '复习提醒',
+      profile: '个人中心'
+    }
+  
+    wx.showToast({
+      title: (names[action] || '该功能') + '待开发',
+      icon: 'none'
+    })
   }
+
+
 })

@@ -1,5 +1,225 @@
-.countdown {
-  color: #3049a5;
+/* 1. 页面整体布局 */
+
+.today-page {
+  padding: 24rpx 28rpx;
+  color: var(--color-dark, #151d35);
+}
+
+.today-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.today-title {
+  font-size: 42rpx;
+  font-weight: bold;
+}
+
+.today-section-title {
   font-size: 32rpx;
   font-weight: bold;
+}
+
+.today-bold {
+  font-weight: bold;
+}
+
+.today-muted {
+  font-size: 24rpx;
+  color: #777d8c;
+}
+
+.today-link {
+  font-size: 24rpx;
+  color: var(--color-primary, #3349bc);
+}
+
+
+/* 2. 备考信息 */
+
+.today-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  margin-bottom: 24rpx;
+}
+
+.date-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  font-size: 22rpx;
+  color: #777d8c;
+}
+
+.countdown {
+  padding: 4rpx 10rpx;
+  border-radius: 8rpx;
+  background: #e9edff;
+  color: var(--color-primary, #3349bc);
+}
+
+.header-actions {
+  display: flex;
+  gap: 16rpx;
+  font-size: 24rpx;
+}
+
+
+/* 3. 学习任务卡片 */
+
+.study-cards {
+  display: flex;
+  gap: 20rpx;
+}
+
+.study-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  padding: 24rpx;
+  border-radius: 28rpx;
+}
+
+.review-card {
+  background: var(--color-primary, #3349bc);
+  color: #ffffff;
+}
+
+.practice-card {
+  background: var(--color-accent, #ffe394);
+  color: #151d35;
+}
+
+.study-label {
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.study-number {
+  font-size: 60rpx;
+  font-weight: bold;
+}
+
+.study-desc {
+  font-size: 22rpx;
+  opacity: 0.8;
+}
+
+.study-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14rpx 20rpx;
+  border-radius: 14rpx;
+  font-size: 26rpx;
+  font-weight: bold;
+  margin-top: auto;
+}
+
+.review-btn {
+  background: #ffffff;
+  color: var(--color-primary, #3349bc);
+}
+
+.practice-btn {
+  background: #151d35;
+  color: #ffffff;
+}
+
+
+/* 4. 快速录入 */
+
+.capture-section {
+  margin-top: 28rpx;
+}
+
+.photo-card {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 24rpx;
+  margin-top: 16rpx;
+}
+
+.capture-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 76rpx;
+  height: 76rpx;
+  flex-shrink: 0;
+  border-radius: 18rpx;
+  background: #e9edff;
+  color: var(--color-primary, #3349bc);
+}
+
+.photo-content {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+}
+
+.capture-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+
+.capture-item {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 18rpx;
+  padding: 20rpx;
+  font-size: 26rpx;
+}
+
+
+/* 5. 学习计划 */
+
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  background: #ffffff;
+  border-radius: 24rpx;
+  margin-top: 24rpx;
+  padding: 24rpx;
+}
+
+.time-bar {
+  display: flex;
+  gap: 6rpx;
+  height: 10rpx;
+  margin-top: 8rpx;
+}
+
+.practice-bar {
+  background: var(--color-primary, #3349bc);
+  border-radius: 10rpx;
+}
+
+.review-bar {
+  background: #efce68;
+  border-radius: 10rpx;
+}
+
+.review-time {
+  font-size: 24rpx;
+  color: #98772c;
+}
+
+
+/* 6. 连续学习记录 */
+
+.study-streak {
+  padding: 24rpx 0;
 }
