@@ -32,7 +32,7 @@ Page({
     // 已存在的 TabBar 页面
     const tabRoutes = {
       plan: '/pages/plan/plan',
-      stats: '/pages/stats/stats'
+      stats: '/pages/analysis/analysis'
     }
   
     if (tabRoutes[action]) {
