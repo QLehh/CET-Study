@@ -1,0 +1,72 @@
+<view class="page">
+
+  <!-- 找到笔记时显示详情 -->
+  <view wx:if="{{note}}">
+
+    <!-- 笔记基本信息 -->
+    <view class="detail-card">
+
+      <view class="category">
+        {{categoryName}} · L{{note.level}}
+      </view>
+
+      <view class="title">
+        {{note.title}}
+      </view>
+
+      <view class="source">
+        来源：{{note.source}}
+      </view>
+
+    </view>
+
+    <!-- 笔记内容 -->
+    <view class="detail-card">
+
+      <view class="section-title">
+        笔记内容
+      </view>
+
+      <view class="summary">
+        {{note.summary}}
+      </view>
+
+    </view>
+
+    <!-- 复习状态 -->
+    <view class="detail-card">
+
+      <view class="section-title">
+        复习状态
+      </view>
+
+      <view class="status">
+        {{note.status}}
+      </view>
+
+      <view class="level">
+        当前复习等级：L{{note.level}}
+      </view>
+
+    </view>
+
+  </view>
+
+  <!-- 没找到笔记时显示 -->
+  <view wx:else class="empty-state">
+
+    <view class="empty-title">
+      未找到这条笔记
+    </view>
+
+    <view class="empty-desc">
+      笔记可能不存在或已经被删除
+    </view>
+
+    <button bindtap="goBack">
+      返回知识库
+    </button>
+
+  </view>
+
+</view>

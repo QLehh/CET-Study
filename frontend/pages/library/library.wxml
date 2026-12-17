@@ -69,11 +69,12 @@
 <!-- 渲染筛选后的笔记 -->
 <view class="note-list">
 
-<view
-  class="note-card"
-  wx:for="{{filteredNotes}}"
-  wx:key="id"
->
+  <view class="note-card"
+        wx:for="{{filteredNotes}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="openNote"
+  >
   <view class="note-content">
     <view class="note-title">
       {{item.title}}
