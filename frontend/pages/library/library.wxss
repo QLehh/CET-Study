@@ -224,3 +224,7 @@ page {
   line-height: 2;
 }
 
+/* 长标题与来源允许换行，摘要仍只显示一行 */
+.note-title, .note-meta {
+  word-break: break-all;
+}

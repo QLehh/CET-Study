@@ -91,3 +91,11 @@
   background: #3048b9;
   color: #ffffff;
 }
+
+/* 长文本可断行，正文保留录入时的空格与换行 */
+.title, .source, .summary {
+  word-break: break-all;
+}
+.summary {
+  white-space: pre-wrap;
+}

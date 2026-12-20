@@ -4,7 +4,8 @@
     "pages/library/library",
     "pages/plan/plan",
     "pages/analysis/analysis",
-    "pages/note-detail/note-detail"
+    "pages/note-detail/note-detail",
+    "pages/note-edit/note-edit"
   ],
   "window": {
     "navigationBarTextStyle": "black",

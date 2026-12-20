@@ -1,51 +1,43 @@
-// 导入公共笔记数据
-const { notes } = require('../../mock/notes.js')
-
-// 笔记类型名称映射
-const categoryNames = {
-  mistake: '错题',
-  vocabulary: '生词',
-  listening: '听力',
-  writing: '句型',
-  translation: '翻译',
-  reading: '阅读技巧'
-}
+const { getNotes, categories } = require('../../utils/noteStore.js')
 
 Page({
   data: {
     note: null,
-    categoryName: ''
+    categoryName: '',
+    loadError: false
   },
 
-  // 页面加载时接收 ID 并查找笔记
+  // 保留路由传入的笔记 ID，供刷新和重试使用
   onLoad(options) {
-    const id = options.id
-
-    // 根据 ID 查找对应笔记
-    const note = notes.find(
-      item => String(item.id) === String(id)
-    )
-
-    // 没有找到笔记
-    if (!note) {
-      this.setData({
-        note: null,
-        categoryName: ''
-      })
-      return
-    }
-
-    // 更新页面数据
-    this.setData({
-      note: note,
-      categoryName: categoryNames[note.categoryId] || '其他'
-    })
+    this.id = options.id
   },
 
-  // 返回上一页
+  // 页面每次显示时读取最新详情
+  onShow() {
+    this.reloadNote()
+  },
+
+  // 兼容示例笔记的数字 ID 和本地笔记的字符串 ID
+  reloadNote() {
+    try {
+      const note = getNotes().find(item => String(item.id) === String(this.id))
+      const type = note && categories.find(item => item.id === note.categoryId)
+      this.setData({
+        note: note || null,
+        categoryName: type ? type.name : '其他',
+        loadError: false
+      })
+    } catch (err) {
+      console.error(err)
+      this.setData({ note: null, loadError: true })
+    }
+  },
+
+  // 没有上一页时直接回到知识库
   goBack() {
     wx.navigateBack({
-      delta: 1
+      delta: 1,
+      fail: () => wx.switchTab({ url: '/pages/library/library' })
     })
   }
 })

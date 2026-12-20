@@ -49,13 +49,17 @@ Page({
       return
     }
   
+    if (action === 'manual') {
+      wx.navigateTo({ url: '/pages/note-edit/note-edit' })
+      return
+    }
+
     // 尚未实现的功能入口
     const names = {
       review: '开始复习',
       practice: '开始练习',
       photo: '拍照整理',
       audio: '导入音频',
-      manual: '手动录入',
       capture: '全部录入方式',
       exam: '备考设置',
       reminder: '复习提醒',

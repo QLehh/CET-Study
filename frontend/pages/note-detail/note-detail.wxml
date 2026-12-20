@@ -1,7 +1,11 @@
 <view class="page">
 
-  <!-- 找到笔记时显示详情 -->
-  <view wx:if="{{note}}">
+  <!-- 读取失败可重试，读取成功后再判断记录是否存在 -->
+  <view wx:if="{{loadError}}" class="empty-state">
+    <view>读取笔记失败</view>
+    <button bindtap="reloadNote">重新读取</button>
+  </view>
+  <view wx:elif="{{note}}">
 
     <!-- 笔记基本信息 -->
     <view class="detail-card">
@@ -27,9 +31,8 @@
         笔记内容
       </view>
 
-      <view class="summary">
-        {{note.summary}}
-      </view>
+      <!-- pre-wrap 会保留模板空白，正文绑定紧贴标签 -->
+      <view class="summary">{{note.summary}}</view>
 
     </view>
 

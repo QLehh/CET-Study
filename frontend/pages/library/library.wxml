@@ -1,106 +1,111 @@
 <view class="page">
-
-  <!-- 页面标题 -->
-  <view class="header">
-    <view class="title">知识库</view>
-    <view class="subtitle">
-      KNOWLEDGE LIBRARY · {{notes.length}} 条
-    </view>
+  <!-- 读取失败时单独提供重试入口 -->
+  <view wx:if="{{loadError}}" class="empty-state">
+    <view>读取笔记失败，请重试</view>
+    <button bindtap="reloadNotes">重新读取</button>
   </view>
-
-  <!-- 搜索区域 -->
-  <view class="search-row">
-    <view class="search-box">
-      <input
-        class="search-input"
-        placeholder="搜单词、句子、错题或标签"
-        value="{{keyword}}"
-        bindinput="onSearchInput"
-      />
-
-      <text
-        wx:if="{{keyword}}"
-        bindtap="clearSearch"
-      >×</text>
-    </view>
-
-    <view class="add-btn">＋ 录入</view>
-  </view>
-
-  <!-- 横向分类列表 -->
-  <scroll-view class="category-scroll" scroll-x>
-    <view class="category-list">
-      <view
-        wx:for="{{categories}}"
-        wx:key="id"
-        class="category-item {{activeCategory === item.id ? 'active' : ''}}"
-        data-id="{{item.id}}"
-        bindtap="onCategoryTap"
-      >
-        {{item.name}} {{item.count}}
+  <block wx:else>
+    <!-- 页面标题 -->
+    <view class="header">
+      <view class="title">知识库</view>
+      <view class="subtitle">
+        KNOWLEDGE LIBRARY · {{notes.length}} 条
       </view>
     </view>
-  </scroll-view>
 
-  <!-- 统计区域：后续实现真实学情统计 -->
-  <view class="stats">
-    <view class="stat-item">
-      <view class="stat-value">{{notes.length}} 条</view>
-      <view class="stat-label">全部知识</view>
+    <!-- 搜索区域 -->
+    <view class="search-row">
+      <view class="search-box">
+        <input
+          class="search-input"
+          placeholder="搜标题、内容或来源"
+          value="{{keyword}}"
+          bindinput="onSearchInput"
+          />
+
+        <text
+          wx:if="{{keyword}}"
+          bindtap="clearSearch"
+        >×</text>
+      </view>
+
+      <view class="add-btn" bindtap="openAdd">＋ 录入</view>
     </view>
 
-    <view class="stat-item">
-      <view class="stat-value">--</view>
-      <view class="stat-label">本周新增</view>
+    <!-- 横向分类列表 -->
+    <scroll-view class="category-scroll" scroll-x>
+      <view class="category-list">
+        <view
+          wx:for="{{categories}}"
+          wx:key="id"
+          class="category-item {{activeCategory === item.id ? 'active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onCategoryTap"
+        >
+          {{item.name}} {{item.count}}
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 统计区域：后续实现真实学情统计 -->
+    <view class="stats">
+      <view class="stat-item">
+        <view class="stat-value">{{notes.length}} 条</view>
+        <view class="stat-label">全部知识</view>
+      </view>
+
+      <view class="stat-item">
+        <view class="stat-value">--</view>
+        <view class="stat-label">本周新增</view>
+      </view>
+
+      <view class="stat-item">
+        <view class="stat-value">--</view>
+        <view class="stat-label">掌握率</view>
+      </view>
     </view>
 
-    <view class="stat-item">
-      <view class="stat-value">--</view>
-      <view class="stat-label">掌握率</view>
+    <view class="section-header">
+      <text class="section-title">最近收录</text>
+      <text class="section-action">
+        共 {{filteredNotes.length}} 条
+      </text>
     </view>
-  </view>
+    <!-- 渲染筛选后的笔记 -->
+    <view class="note-list">
 
-<view class="section-header">
-  <text class="section-title">最近收录</text>
-  <text class="section-action">
-    共 {{filteredNotes.length}} 条
-  </text>
-</view>
-<!-- 渲染筛选后的笔记 -->
-<view class="note-list">
+      <view class="note-card"
+            wx:for="{{filteredNotes}}"
+            wx:key="id"
+            data-id="{{item.id}}"
+            bindtap="openNote"
+      >
+        <view class="note-content">
+          <view class="note-title">
+            {{item.title}}
+          </view>
 
-  <view class="note-card"
-        wx:for="{{filteredNotes}}"
-        wx:key="id"
-        data-id="{{item.id}}"
-        bindtap="openNote"
-  >
-  <view class="note-content">
-    <view class="note-title">
-      {{item.title}}
+          <view class="note-summary">
+            {{item.summary}}
+          </view>
+
+          <view class="note-meta">
+            {{item.source}} · L{{item.level}} · {{item.status}}
+          </view>
+        </view>
+
+        <text class="note-arrow">›</text>
+      </view>
+
     </view>
 
-    <view class="note-summary">
-      {{item.summary}}
+    <!-- 搜索无结果 -->
+    <view
+      wx:if="{{filteredNotes.length === 0}}"
+      class="empty-state"
+    >
+      <view>没有找到相关笔记</view>
+      <view>试试其他关键词或分类</view>
     </view>
-
-    <view class="note-meta">
-      {{item.source}} · L{{item.level}} · {{item.status}}
-    </view>
-  </view>
-
-  <text class="note-arrow">›</text>
-</view>
-
-</view>
-
-  <!-- 搜索无结果 -->
-  <view
-    wx:if="{{filteredNotes.length === 0}}"
-    class="empty-state"
-  >
-    <view>没有找到相关笔记</view>
-    <view>试试其他关键词或分类</view>
-  </view>
-
+  </block>
 </view>

@@ -1,33 +1,35 @@
-// 导入公共模拟数据
-const { notes } = require('../../mock/notes.js');
+const { categories: types, getNotes } = require('../../utils/noteStore.js')
 
 Page({
   data: {
-    // 分类数据
-    categories: [
-      { id: 'all', name: '全部', count: 6 },
-      { id: 'mistake', name: '错题', count: 1 },
-      { id: 'vocabulary', name: '生词', count: 1 },
-      { id: 'listening', name: '听力', count: 1 },
-      { id: 'writing', name: '句型', count: 1 },
-      { id: 'translation', name: '翻译', count: 1 },
-      { id: 'reading', name: '技巧', count: 1 }
-    ],
-
-    // 从公共模块导入的原始数据
-    notes: notes,
-
-    // 页面状态
+    categories: [],
+    notes: [],
     keyword: '',
     activeCategory: 'all',
-
-    // 派生数据
-    filteredNotes: []
+    filteredNotes: [],
+    loadError: false
   },
 
-  // 页面首次加载，初始化笔记列表
-  onLoad() {
-    this.applyFilters();
+  // 录入返回或切回知识库时刷新笔记
+  onShow() {
+    this.reloadNotes()
+  },
+
+  // 按全部笔记统计分类数量，再沿用当前分类和关键词筛选
+  reloadNotes() {
+    try {
+      const notes = getNotes()
+      const categories = [{ id: 'all', name: '全部', count: notes.length }]
+      for (const type of types) {
+        const count = notes.filter(note => note.categoryId === type.id).length
+        categories.push({ ...type, count })
+      }
+      this.setData({ notes, categories, loadError: false })
+      this.applyFilters()
+    } catch (err) {
+      console.error(err)
+      this.setData({ loadError: true })
+    }
   },
 
   // 搜索框输入事件
@@ -90,5 +92,12 @@ Page({
     wx.navigateTo({
       url: `/pages/note-detail/note-detail?id=${id}`
     });
-  }
+  },
+  //加入笔记
+  openAdd() {
+    wx.navigateTo({
+      url: '/pages/note-edit/note-edit?categoryId=' + this.data.activeCategory
+    })
+  },
+
 });

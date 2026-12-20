@@ -1,0 +1,41 @@
+<view class="page">
+  <view class="page-title">记一条笔记</view>
+  <view class="subtitle">六级备考 · 选择类型后填写，星号为必填</view>
+
+  <block wx:if="{{!saved}}">
+    <!-- 分类选择 -->
+    <view class="types">
+      <view wx:for="{{categories}}" wx:key="id"
+        class="type {{categoryId === item.id ? 'selected' : ''}}"
+        data-id="{{item.id}}" bindtap="chooseType">{{item.name}}</view>
+    </view>
+
+    <!-- 笔记表单 -->
+    <view class="card">
+      <view class="between">
+        <text>标题 *</text>
+        <text class="subtitle">{{titleCount}} / 80</text>
+      </view>
+      <input class="field" value="{{title}}" data-field="title"
+        bindinput="onInput" maxlength="-1" placeholder="如 account for" />
+
+      <view class="between section">
+        <text>笔记内容 *</text>
+        <text class="subtitle">{{summaryCount}} / 5000</text>
+      </view>
+      <textarea class="field body" value="{{summary}}" data-field="summary"
+        bindinput="onInput" maxlength="-1" placeholder="写下释义与例句，或记录错因和解题方法" />
+
+      <view class="section">来源（选填）</view>
+      <input class="field" value="{{source}}" data-field="source"
+        bindinput="onInput" maxlength="-1" placeholder="如 2026 年 6 月六级阅读" />
+    </view>
+
+    <!-- 保存成功后只允许重试返回 -->
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <button class="btn-primary section" bindtap="saveNote" disabled="{{saving}}">
+      {{saving ? '正在保存…' : '保存到知识库'}}
+    </button>
+  </block>
+  <button class="back" wx:else bindtap="back">已保存，返回上一页</button>
+</view>

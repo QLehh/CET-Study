@@ -1,0 +1,48 @@
+/* pages/note-edit/note-edit.wxss */
+
+/* 每行显示三个分类，突出当前选项 */
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 32rpx 0 12rpx;
+}
+.type {
+  width: 31.5%;
+  margin-bottom: 16rpx;
+  padding: 18rpx 0;
+  text-align: center;
+  border-radius: 40rpx;
+  background: white;
+}
+.selected {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* 输入框与多行正文 */
+.field {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--color-bg);
+  border-radius: var(--radius-small);
+  padding: 18rpx;
+  height: 84rpx;
+  margin-top: 12rpx;
+  font-size: 28rpx;
+}
+.body {
+  height: 280rpx;
+  line-height: 1.6;
+}
+
+/* 错误提示与操作按钮 */
+.error {
+  color: var(--color-danger);
+  margin-top: 24rpx;
+}
+.btn-primary, .back {
+  width: 100% !important;
+  margin-top: 32rpx;
+}
