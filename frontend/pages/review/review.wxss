@@ -1,0 +1,85 @@
+.review {
+  min-height: 100vh;
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+  word-break: break-word;
+}
+
+.review button {
+  width: 100%;
+  min-height: 88rpx;
+  line-height: 1.5;
+  font-size: 28rpx;
+  border-radius: var(--radius-small);
+  padding: 22rpx 12rpx;
+}
+
+.review button::after { border: 0; }
+.review .plain { background: transparent; color: inherit; }
+.review .link { color: var(--color-primary); }
+.centered { text-align: center; }
+.error { margin-top: 20rpx; padding: 18rpx; border-radius: 16rpx; color: #8e2834; background: var(--color-red); }
+
+/* 清单和小结共用分隔行。 */
+.overview, .night {
+  background: linear-gradient(115deg, #111b32, #253665);
+  color: white;
+}
+
+.overview { padding: 32rpx; line-height: 2; }
+.hint { font-size: 24rpx; color: #d4dbf0; }
+.sheet { margin-top: 16rpx; padding: 0 22rpx; }
+.review .entry { display: flex; margin: 0; color: var(--color-text); background: transparent; text-align: left; }
+.entry + .entry { border-top: 1px solid var(--color-border); border-radius: 0; }
+.dot { width: 24rpx; height: 32rpx; border-radius: 6rpx; background: var(--color-blue); }
+.mistake { background: var(--color-red); }
+.vocabulary { background: var(--color-green); }
+.writing { background: var(--color-purple); }
+.reading { background: var(--color-yellow); }
+.translation { background: var(--color-orange); }
+
+/* 回忆卡与自评 */
+.review .resume { color: var(--color-dark); background: var(--color-accent); font-weight: bold; }
+.track, .progress { height: 8rpx; border-radius: 8rpx; }
+.track { margin: 20rpx 0 32rpx; background: #45547a; }
+.progress { background: var(--color-accent); }
+.paper { background: var(--color-bg); color: var(--color-text); padding: 36rpx; }
+.tag { padding: 6rpx 14rpx; border-radius: 10rpx; background: var(--color-green); color: #175c53; font-size: 24rpx; }
+.question, .response {
+  background: #fff1c8;
+  border-radius: var(--radius-small);
+  margin: 24rpx 0;
+  padding: 18rpx;
+  white-space: pre-wrap;
+}
+.response { background: var(--color-primary-light); color: var(--color-primary); }
+.draft {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 200rpx;
+  border: 2rpx dashed #bdc7df;
+  border-radius: var(--radius-small);
+  padding: 22rpx;
+  background: white;
+}
+.reference { margin: 12rpx 0 24rpx; white-space: pre-wrap; line-height: 1.8; }
+.ratings { margin-top: 16rpx; }
+.review .choice { margin: 0; border: 2rpx solid; background: #1a2849; padding: 20rpx 4rpx; }
+.review .forgot { color: #ffb7b7; }
+.review .fuzzy { color: var(--color-accent); }
+.review .remembered { color: #95e6c9; }
+.date { margin-top: 8rpx; font-size: 22rpx; }
+
+/* 小结 */
+.stamp {
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 50%;
+  margin: 0 auto;
+  background: var(--color-primary);
+  color: white;
+  font-size: 60rpx;
+  box-shadow: 0 0 0 12rpx var(--color-primary-light);
+}
+.distribution { margin-top: 22rpx; border-radius: 10rpx; overflow: hidden; }
+.distribution view { height: 16rpx; }
+.truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

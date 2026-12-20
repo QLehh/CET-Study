@@ -1,0 +1,123 @@
+<view class="page review {{stage === 'card' && !loadError ? 'night' : ''}}">
+  <view wx:if="{{loadError}}" class="card section centered">
+    <view class="section-title">读取失败</view>
+    <button class="btn-primary section" bindtap="retryLoad">重新读取</button>
+  </view>
+
+  <block wx:elif="{{stage === 'list'}}">
+    <view class="card overview">
+      <view>今日到期</view>
+      <view><text class="number">{{count}}</text> 条　<text wx:if="{{count}}">预计 {{minutes}} 分钟</text></view>
+      <view class="hint" wx:if="{{count}}">优先复习逾期和容易忘记的笔记</view>
+      <view class="hint" wx:elif="{{nextDate}}">下次复习在 {{nextDate}}</view>
+      <view class="hint" wx:else>新加入分级复习的笔记，明天开始复习</view>
+    </view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <button wx:if="{{resumeCount > 0}}" class="resume section" bindtap="resume">继续上次复习 · 剩 {{resumeCount}} 条</button>
+    <block wx:if="{{count}}">
+      <view class="between section">
+        <text class="section-title">复习内容</text>
+        <text class="subtitle">点选一类单独复习</text>
+      </view>
+      <view class="card sheet">
+        <button wx:for="{{groups}}" wx:key="id" class="entry between" data-id="{{item.id}}" bindtap="start">
+          <view class="row gap"><view class="dot {{item.id}}"></view>{{item.name}}</view>
+          <text>{{item.count}} 条　›</text>
+        </button>
+      </view>
+      <button class="btn-primary section" bindtap="start">开始混合复习　→</button>
+    </block>
+    <view wx:else class="section centered">
+      <view class="section-title">今天没有待复习的笔记</view>
+      <button class="btn-primary section" bindtap="library">去知识库加练</button>
+    </view>
+  </block>
+
+  <block wx:elif="{{stage === 'card'}}">
+    <view class="between">
+      <text>{{practice ? '加练' : '正式复习'}} · 第 {{position}} / {{total}} 条</text>
+      <text>{{clock}}</text>
+    </view>
+    <view class="track"><view class="progress" style="width: {{total ? position / total * 100 : 0}}%"></view></view>
+    <view class="card paper">
+      <text class="tag">{{typeName}}</text>
+      <view class="page-title section">{{current.title}}</view>
+      <view class="question">{{prompt}}</view>
+      <!-- 核对前不渲染正文、来源和错因，避免把答案带到题面。 -->
+      <textarea wx:if="{{!revealed}}" class="draft" value="{{answer}}" bindinput="typeAnswer"
+        cursor-spacing="24" maxlength="-1" placeholder="写下你的回答，也可以直接口述" />
+      <block wx:else>
+        <view class="response" wx:if="{{answer}}">我的回答　{{answer}}</view>
+        <view class="subtitle section">参考答案 · L{{current.level}}</view>
+        <view class="reference">{{current.summary}}</view>
+        <view wx:if="{{current.reason}}" class="question">错因　{{current.reason}}</view>
+        <view wx:if="{{current.source}}" class="subtitle">来源　{{current.source}}</view>
+        <button class="plain link" bindtap="detail" disabled="{{saving}}">查看原笔记　›</button>
+      </block>
+    </view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <view class="hint section" wx:if="{{practice}}">本次为加练，等级和下次复习日期保持不变。</view>
+    <button wx:if="{{!revealed}}" class="resume section" bindtap="reveal">核对答案</button>
+    <block wx:else>
+      <view class="between section">
+        <text>{{saving ? '正在保存…' : '这次想起来了吗？'}}</text>
+        <text wx:if="{{!practice}}" class="hint">下次复习日期</text>
+      </view>
+      <view class="row gap ratings">
+        <button wx:for="{{choices}}" wx:key="id" class="equal choice {{item.id}}"
+          data-id="{{item.id}}" data-token="{{token}}" disabled="{{saving}}" bindtap="rate">
+          <view>{{item.label}}</view>
+          <view wx:if="{{!practice}}" class="date">{{item.date}}</view>
+        </button>
+      </view>
+    </block>
+    <view class="row section gap">
+      <button class="equal plain" disabled="{{saving}}" bindtap="skip">暂时跳过</button>
+      <button class="equal plain" disabled="{{saving}}" bindtap="leave">保存并退出</button>
+    </view>
+  </block>
+
+  <view wx:elif="{{stage === 'paused'}}" class="card centered section">
+    <view class="section-title">剩下的笔记都跳过了</view>
+    <view class="subtitle">跳过不会计入完成次数，也不会改变等级。</view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <button class="btn-primary section" bindtap="retrySkipped">再试一次</button>
+    <button class="plain link" bindtap="leave">稍后继续</button>
+  </view>
+
+  <block wx:elif="{{stage === 'summary'}}">
+    <view class="centered section">
+      <view class="stamp center">✓</view>
+      <view class="page-title section">本轮{{practice ? '加练' : '复习'}}完成 {{done}} 条</view>
+      <view class="subtitle">实际用时 {{clock}}<text wx:if="{{practice}}"> · 正式排期不变</text></view>
+    </view>
+    <view class="card section">
+      <view class="row centered">
+        <view class="equal"><view class="section-title">{{remembered}}</view>记得</view>
+        <view class="equal"><view class="section-title">{{fuzzy}}</view>有点模糊</view>
+        <view class="equal"><view class="section-title">{{forgot}}</view>忘了</view>
+      </view>
+      <view wx:if="{{done}}" class="row distribution">
+        <view class="bg-green" style="flex: {{remembered}}"></view>
+        <view class="bg-yellow" style="flex: {{fuzzy}}"></view>
+        <view class="bg-red" style="flex: {{forgot}}"></view>
+      </view>
+    </view>
+    <view class="response" wx:if="{{nextDate}}">下次到期　{{nextDate}}</view>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <block wx:if="{{weak.length && !practice}}">
+      <view class="section-title section">再练一遍</view>
+      <view class="card sheet">
+        <button wx:for="{{weak}}" wx:key="id" class="between entry gap" data-id="{{item.id}}" bindtap="extra">
+          <view class="equal">
+            <view class="truncate">{{item.title}}</view>
+            <view wx:if="{{item.nextDueDate}}" class="subtitle">下次复习 {{item.nextDueDate}}</view>
+          </view>
+          <text class="link">加练　›</text>
+        </button>
+      </view>
+    </block>
+    <button wx:if="{{remaining}}" class="btn-primary section" bindtap="showList">继续剩余 {{remaining}} 条</button>
+    <button class="section {{remaining ? 'plain link' : 'btn-primary'}}" bindtap="back">返回上页</button>
+  </block>
+</view>

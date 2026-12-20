@@ -11,7 +11,7 @@
     <view class="detail-card">
 
       <view class="category">
-        {{categoryName}} · L{{note.level}}
+        {{categoryName}} · {{sectionName}} · L{{note.level}}
       </view>
 
       <view class="title">
@@ -33,6 +33,7 @@
 
       <!-- pre-wrap 会保留模板空白，正文绑定紧贴标签 -->
       <view class="summary">{{note.summary}}</view>
+      <view wx:if="{{note.reason}}" class="source">主错因：{{note.reason}}</view>
 
     </view>
 
@@ -43,13 +44,19 @@
         复习状态
       </view>
 
-      <view class="status">
-        {{note.status}}
+      <view class="between">
+        <view class="status">{{note.status}}</view>
+        <button class="toggle" bindtap="toggleReview">{{note.reviewEnabled ? '暂停复习' : '恢复复习'}}</button>
       </view>
 
       <view class="level">
-        当前复习等级：L{{note.level}}
+        正式复习 {{note.reviewCount}} 次 · 忘了 {{note.forgotCount}} 次
       </view>
+
+      <block wx:if="{{!fromReview}}">
+        <button class="btn-primary review" bindtap="reviewNote">复习这一条</button>
+        <view class="subtitle" wx:if="{{!due}}">{{note.reviewEnabled ? '提前加练' : '暂停期间加练'}}，不会改变等级和下次日期</view>
+      </block>
 
     </view>
 

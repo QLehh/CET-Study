@@ -102,6 +102,7 @@ Page({
       const matchKeyword =
         note.title.toLowerCase().includes(key) ||
         note.summary.toLowerCase().includes(key) ||
+        note.reason.toLowerCase().includes(key) ||
         note.source.toLowerCase().includes(key);
 
       // 同时满足两个条件

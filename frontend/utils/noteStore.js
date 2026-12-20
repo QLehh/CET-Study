@@ -1,5 +1,5 @@
 const { notes: initialNotes } = require('../mock/notes.js')
-const { normalize, dueNotes, day, nextReview } = require('./review')
+const { normalize, dueNotes, day, addDays, nextReview } = require('./review')
 const KEY = 'shiying.cet6.notes.v1'
 
 // “全部”只在列表中使用，不能作为一条笔记的类型
@@ -11,6 +11,25 @@ const categories = [
   { id: 'translation', name: '翻译' },
   { id: 'reading', name: '阅读技巧' }
 ]
+
+const sections = [
+  { id: 'listening', name: '听力' },
+  { id: 'reading', name: '阅读' },
+  { id: 'writing', name: '写译' }
+]
+
+// 旧数据没有来源板块，按类型推断。错题和生词允许用户指定板块。
+function prepareNote(note) {
+  let section = 'reading'
+  const type = note.categoryId
+  if (type === 'listening') section = 'listening'
+  if (type === 'writing' || type === 'translation') section = 'writing'
+  if (['mistake', 'vocabulary'].includes(type) && sections.some(item => item.id === note.section)) {
+    section = note.section
+  }
+  const reason = ['mistake', 'listening'].includes(type) ? (note.reason || '') : ''
+  return normalize({ ...note, section, reason })
+}
 
 // 读取本地笔记并校验记录格式
 function readRows() {
@@ -32,7 +51,7 @@ function readRows() {
 }
 
 function getNotes() {
-  return readRows().filter(row => !row.deletedAt).map(note => normalize(note))
+  return readRows().filter(row => !row.deletedAt).map(prepareNote)
 }
 
 function getEvents() {
@@ -62,8 +81,9 @@ function addNote(fields) {
     id = prefix + '-' + suffix
     suffix++
   }
-  const note = normalize({
+  const note = prepareNote({
     ...fields,
+    pendingFirstReview: fields.reviewEnabled === false,
     id,
     createdAt,
     level: 1
@@ -79,11 +99,16 @@ function locate(notes, id) {
   return index
 }
 
-function updateNote(id, { categoryId, title, summary, source }) {
+function updateNote(id, fields) {
   const notes = getNotes()
   const index = locate(notes, id)
+  const original = notes[index]
+  const { categoryId, title, summary, source, section = original.section,
+    reason = original.reason, reviewEnabled = original.reviewEnabled } = fields
   // 只覆盖允许编辑的字段，保留原 ID、创建时间以及全部复习进度。
-  const note = { ...notes[index], categoryId, title, summary, source, updatedAt: Date.now() }
+  const note = prepareNote({ ...original, categoryId, title, summary, source,
+    section, reason, reviewEnabled, updatedAt: Date.now() })
+  enableFirstReview(note)
   notes[index] = note
   saveNotes(notes)
   return note
@@ -114,10 +139,19 @@ function restoreNote() {
   removed = null
 }
 
+// 仅收录后首次加入从明天算。已开始分级再暂停的卡沿用原排期。
+function enableFirstReview(note) {
+  if (note.pendingFirstReview && note.reviewEnabled) {
+    note.pendingFirstReview = false
+    note.dueDate = addDays(day(), 1)
+  }
+}
+
 function setReviewEnabled(id, enabled) {
   const notes = getNotes()
   const note = notes[locate(notes, id)]
   note.reviewEnabled = enabled
+  enableFirstReview(note)
   saveNotes(notes)
 }
 
@@ -154,6 +188,6 @@ function submitReview(input, today = day()) {
 }
 
 module.exports = {
-  categories, getNotes, addNote, updateNote, deleteNote, undoRemaining, restoreNote,
+  categories, sections, getNotes, addNote, updateNote, deleteNote, undoRemaining, restoreNote,
   getEvents, submitReview, setReviewEnabled
 }

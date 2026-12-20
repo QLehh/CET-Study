@@ -1,3 +1,6 @@
+const { getNotes } = require('../../utils/noteStore')
+const { dueNotes } = require('../../utils/review')
+
 Page({
   data: {
     // 备考信息
@@ -6,8 +9,8 @@ Page({
     remainingDays: 8,
 
     // 今日学习任务
-    reviewCount: 12,
-    reviewDetail: '听力 4 · 生词 3 · 其他 5',
+    reviewCount: 0,
+    reviewDetail: '',
     practiceCount: 3,
     practiceDetail: '听力 · 阅读 · 翻译',
 
@@ -26,6 +29,15 @@ Page({
 
     streakDays: 6
   },
+  onShow() {
+    try {
+      const due = dueNotes(getNotes())
+      this.setData({ reviewCount: due.length, reviewDetail: '按到期日与遗忘次数排序' })
+    } catch (err) {
+      wx.showToast({ title: '读取失败，请到知识库重试', icon: 'none' })
+    }
+  },
+
   openEntry(e) {
     const action = e.currentTarget.dataset.action
   
@@ -49,6 +61,11 @@ Page({
       return
     }
   
+    if (action === 'review') {
+      wx.navigateTo({ url: '/pages/review/review' })
+      return
+    }
+
     if (action === 'manual') {
       wx.navigateTo({ url: '/pages/note-edit/note-edit' })
       return
@@ -56,7 +73,6 @@ Page({
 
     // 尚未实现的功能入口
     const names = {
-      review: '开始复习',
       practice: '开始练习',
       photo: '拍照整理',
       audio: '导入音频',

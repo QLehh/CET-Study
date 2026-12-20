@@ -20,6 +20,19 @@
   color: white;
 }
 
+.section-options {
+  margin-top: 12rpx;
+}
+.option {
+  padding: 18rpx 0;
+  text-align: center;
+  border-radius: var(--radius-small);
+  background: var(--color-bg);
+}
+.option.selected {
+  background: var(--color-primary);
+}
+
 /* 输入框与多行正文 */
 .field {
   display: block;

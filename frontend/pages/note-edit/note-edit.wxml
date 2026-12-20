@@ -1,6 +1,6 @@
 <view class="page">
   <view class="page-title">{{editing ? '编辑笔记' : '记一条笔记'}}</view>
-  <view class="subtitle">六级备考 · 选择类型后填写，星号为必填</view>
+  <view class="subtitle">选择类型后填写，星号为必填。复习时先看题面，再核对答案。</view>
 
   <view class="card section" wx:if="{{loadError}}">
     <view class="error">{{loadError}}</view>
@@ -17,22 +17,45 @@
     <!-- 笔记表单 -->
     <view class="card">
       <view class="between">
-        <text>标题 *</text>
+        <text>标题 · 回忆题面 *</text>
         <text class="subtitle">{{titleCount}} / 80</text>
       </view>
       <input class="field" value="{{title}}" data-field="title"
-        bindinput="onInput" maxlength="-1" placeholder="如 account for" />
+        bindinput="onInput" maxlength="-1" placeholder="{{prompts[categoryId][0]}}" />
 
       <view class="between section">
-        <text>笔记内容 *</text>
+        <text>笔记内容 · 核对答案 *</text>
         <text class="subtitle">{{summaryCount}} / 5000</text>
       </view>
       <textarea class="field body" value="{{summary}}" data-field="summary"
-        bindinput="onInput" maxlength="-1" placeholder="写下释义与例句，或记录错因和解题方法" />
+        bindinput="onInput" maxlength="-1" placeholder="{{prompts[categoryId][1]}}" />
+
+      <block wx:if="{{categoryId === 'mistake' || categoryId === 'listening'}}">
+        <view class="section">主错因（选填，最多 20 字）</view>
+        <input class="field" value="{{reason}}" data-field="reason"
+          bindinput="onInput" maxlength="-1" placeholder="如漏看转折、混淆例证和观点" />
+      </block>
+
+      <block wx:if="{{categoryId === 'mistake' || categoryId === 'vocabulary'}}">
+        <view class="section">来源板块</view>
+        <view class="row gap section-options">
+          <view wx:for="{{sections}}" wx:key="id" data-id="{{item.id}}"
+            class="equal option {{section === item.id ? 'selected' : ''}}"
+            bindtap="chooseSection">{{item.name}}</view>
+        </view>
+      </block>
 
       <view class="section">来源（选填）</view>
       <input class="field" value="{{source}}" data-field="source"
-        bindinput="onInput" maxlength="-1" placeholder="如 2026 年 6 月六级阅读" />
+        bindinput="onInput" maxlength="-1" placeholder="如 2026 年 6 月阅读真题" />
+
+      <view class="between section">
+        <view class="equal">
+          <view>加入分级复习</view>
+          <view class="subtitle">{{reviewEnabled ? (editing ? '沿用原等级和排期' : '从 L1 开始，明天首次复习') : '不进到期清单，仍可从详情加练'}}</view>
+        </view>
+        <switch checked="{{reviewEnabled}}" color="#3049a5" data-field="reviewEnabled" bindchange="onInput" />
+      </view>
     </view>
 
     <!-- 保存成功后只允许重试返回 -->

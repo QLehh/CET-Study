@@ -46,8 +46,8 @@
       <text>→</text>
     </view>
 
-    <view class="study-btn review-btn" wx:else>
-      今天已复习完
+    <view class="study-btn review-btn" wx:else bindtap="openEntry" data-action="review">
+      查看复习清单
     </view>
   </view>
 

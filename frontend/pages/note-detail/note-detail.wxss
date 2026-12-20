@@ -109,3 +109,14 @@
   color: var(--color-danger);
   background: white;
 }
+.review {
+  width: 100% !important;
+  margin: 24rpx 0 12rpx;
+}
+.toggle {
+  margin: 0;
+  padding: 14rpx 16rpx;
+  font-size: 26rpx;
+  color: var(--color-primary);
+  background: var(--color-bg);
+}
