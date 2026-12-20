@@ -1,5 +1,6 @@
 const { exam, switchExam } = require('../../utils/exam')
 const { day } = require('../../utils/review')
+const { planProgress } = require('../../utils/plan')
 const { getTasks } = require('../../utils/focus')
 const { calculate } = require('../../utils/stats')
 const { getNotes, getEvents } = require('../../utils/noteStore')
@@ -129,12 +130,17 @@ Page({
     this.setData({ busy: true })
     try {
       write()
+    } catch (err) {
+      this.setData({ busy: false, error: err.message || '保存失败，请检查本机存储后重试' })
+      return
+    }
+    // 写入已经成功，刷新失败只能重读，不能把原表单再提交一次。
+    try {
       if (plan) {
         this.reload()
       } else {
         // 刷新成绩列表时保留另一个标签里尚未提交的目标。
         const profile = getProfile()
-      const stats = calculate(getNotes(), getEvents(), getTasks())
         const mocks = profile.mocks.map(item => ({ ...item, total: sum(item.scores) }))
         const { goal, totalInput, date, minutes } = this.data
         const original = profile.target ? profile.target.map(String) : empty()
@@ -146,19 +152,34 @@ Page({
       wx.showToast({ title: '已保存到本机', icon: 'none' })
       if (plan) wx.switchTab({ url: '/pages/plan/plan' })
     } catch (err) {
-      this.setData({ busy: false, error: err.message || '保存失败，请检查本机存储后重试' })
+      this.setData({ profile: null, busy: false, error: '已保存，列表刷新失败，请重新读取' })
     }
   },
 
   submitGoal() {
-    if (this.data.busy) return
+    if (this.data.busy || !this.data.profile) return
     const { minutes, date, goal, profile, totalInput } = this.data
     if (totalInput) return this.setData({ error: '请先分配总分并确认各分项目标' })
     const target = checkScores(goal).scores
     if (!target && goal.some(value => value.trim())) return this.updateScores(goal, true)
     const save = tomorrow => this.commit(() => saveGoal({ minutes, examDate: date, target }, tomorrow), true)
     if (minutes === (profile.nextMinutes || profile.minutes)) return save(!!profile.nextMinutes)
+    let locked
+    try {
+      locked = planProgress().locked
+    } catch (err) {
+      return this.setData({ error: '读取今日学习进度失败，暂时无法调整时长' })
+    }
     this.setData({ busy: true })
+    if (locked) {
+      return wx.showModal({
+        title: '今天的任务已开始',
+        content: '今天保留原计划，从明天起每天学习 ' + minutes + ' 分钟。确认保存？',
+        confirmText: '确认保存',
+        success: res => res.confirm ? save(true) : this.setData({ busy: false }),
+        fail: () => this.setData({ busy: false, error: '请重新确认时长' })
+      })
+    }
     wx.showModal({
       title: '何时调整每天的学习时间？', content: '新的可用时间为 ' + minutes + ' 分钟。',
       confirmText: '包括今天', cancelText: '从明天起',
@@ -179,7 +200,7 @@ Page({
   },
 
   submitScore() {
-    if (this.data.busy) return
+    if (this.data.busy || !this.data.profile) return
     const { mockId, mockDate, name, score, mocks } = this.data
     const { scores } = checkScores(score)
     if (!scores) return this.updateScores(score, true)
@@ -195,7 +216,7 @@ Page({
   },
 
   removeMock(e) {
-    if (this.data.busy) return
+    if (this.data.busy || !this.data.profile) return
     const id = e.currentTarget.dataset.id
     wx.showModal({ title: '删除这次模考？', content: '学情和计划将按剩余记录更新。',
       confirmText: '确认删除', confirmColor: '#c45165',

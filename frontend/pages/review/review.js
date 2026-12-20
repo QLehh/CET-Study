@@ -1,5 +1,5 @@
 const store = require('../../utils/noteStore')
-const { day, dueNotes, mixQueue, nextReview } = require('../../utils/review')
+const { day, dueNotes, mixQueue, nextReview, validSession, estimateMinutes } = require('../../utils/review')
 
 const { key } = require('../../utils/exam')
 const prompts = {
@@ -11,7 +11,6 @@ const prompts = {
   translation: '试着口译或写下自己的译文。'
 }
 const ratings = [['forgot', '忘了'], ['fuzzy', '有点模糊'], ['remembered', '记得']]
-const estimate = { listening: 150, mistake: 90, writing: 180, translation: 120 }
 const seconds = segments => segments.reduce((sum, s) => sum + (s.end - s.start), 0) / 1000
 
 function formatClock(value) {
@@ -41,7 +40,8 @@ Page({
       if (this.data.stage === 'summary') return
       const { id, section, ids, extra } = this.options
       const saved = wx.getStorageSync(this.key)
-      this.saved = saved && Array.isArray(saved.queue) ? saved : null
+      this.saved = validSession(saved) ? saved : null
+      if (saved && !this.saved) this.setData({ error: '上次进度不完整，请重新开始，已保存的自评仍保留' })
       if (id) {
         const note = this.notes.find(item => String(item.id) === String(id))
         if (!note) return this.setData({ stage: 'list', error: '这条笔记已删除', groups: [], count: 0 })
@@ -70,7 +70,7 @@ Page({
     const groups = store.categories.map(type => ({
       ...type, count: this.due.filter(n => n.categoryId === type.id).length
     })).filter(type => type.count)
-    const minutes = Math.ceil(this.due.reduce((total, n) => total + (estimate[n.categoryId] || 30), 0) / 60)
+    const minutes = estimateMinutes(this.due)
     const resumeCount = this.saved ? this.saved.queue.filter(q =>
       this.due.some(n => n.scheduleId === q.scheduleId)).length : 0
     this.setData({ stage: 'list', groups, count: this.due.length, minutes, nextDate: this.nextDate(), resumeCount })

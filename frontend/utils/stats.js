@@ -94,6 +94,7 @@ function calculate(notes, events, tasks, today = day()) {
     return {
       date, label: Number(date.slice(-2)), future: date > today,
       minutes: value, sections: row.sections.map(minutes),
+      elapsed: row.total, sectionTimes: row.sections,
       heat: [1, 25, 35, 45].filter(limit => value >= limit).length,
       reviewed: reviewed.get(date) || 0, notes: created.get(date) || []
     }

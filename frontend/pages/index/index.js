@@ -2,7 +2,7 @@ const { exam, key } = require('../../utils/exam')
 const { getProfile } = require('../../utils/profile')
 const { getNotes, getEvents } = require('../../utils/noteStore')
 const { getTasks } = require('../../utils/focus')
-const { day, dueNotes } = require('../../utils/review')
+const { day, dueNotes, validSession } = require('../../utils/review')
 const { calculate } = require('../../utils/stats')
 const { todayPlan } = require('../../utils/plan')
 
@@ -39,7 +39,7 @@ Page({
       const stats = calculate(notes, getEvents(), getTasks(), today)
       const session = wx.getStorageSync(key('session'))
       const due = dueNotes(notes, today)
-      const resume = session && Array.isArray(session.queue) &&
+      const resume = validSession(session) &&
         session.queue.some(card => due.some(n => n.scheduleId === card.scheduleId))
       const examples = due.filter(n => typeof n.id === 'number').length
       const next = notes.filter(n => n.reviewEnabled && n.dueDate > today).map(n => n.dueDate).sort()[0]

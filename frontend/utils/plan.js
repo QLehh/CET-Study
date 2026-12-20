@@ -1,5 +1,5 @@
 const { exam, key } = require('./exam')
-const { day, addDays, dueNotes } = require('./review')
+const { day, addDays, dueNotes, estimateSeconds } = require('./review')
 const { sections, getNotes, getEvents } = require('./noteStore')
 const { getProfile } = require('./profile')
 const { getTasks } = require('./focus')
@@ -8,7 +8,6 @@ const { allocate } = require('../mock/plan')
 // 后端教学时再填写服务地址。页面只依赖统一的计划对象。
 const baseUrl = ''
 const names = ['精听一段对话', '限时完成一篇阅读', '仿写句型或翻译短文']
-const estimates = { listening: 150, mistake: 90, writing: 180, translation: 120 }
 
 function buildInput(profile = getProfile(), notes = getNotes(), date = day()) {
   const start = addDays(date, -13)
@@ -19,7 +18,7 @@ function buildInput(profile = getProfile(), notes = getNotes(), date = day()) {
   // 只传分配需要的元数据，题干、答题内容和错因原文留在本机。
   const due = dueNotes(notes, date).map(n => ({
     id: n.id, section: n.section, overdue: n.dueDate < date,
-    seconds: estimates[n.categoryId] || 30
+    seconds: estimateSeconds(n)
   }))
   return {
     date, exam: exam(), minutes: profile.minutes, target: profile.target,
@@ -93,18 +92,24 @@ function present(input, plan, tasks, events, locked) {
     gap: target !== null && scores !== null ? target - scores : null }
 }
 
-async function todayPlan(options = {}) {
-  const input = buildInput()
+// 设置页和计划页必须使用相同的锁定条件，避免显示两个不同的今日时长。
+function planProgress(date = day()) {
   const storageKey = key('plan')
   const previous = wx.getStorageSync(storageKey)
-  const tasks = getTasks().filter(t => t.date === input.date)
-  const events = getEvents().filter(e => e.mode === 'scheduled' && e.date === input.date)
-  const saved = previous && previous.date === input.date && previous.plan
+  const tasks = getTasks().filter(t => t.date === date)
+  const events = getEvents().filter(e => e.mode === 'scheduled' && e.date === date)
+  const saved = previous && previous.date === date && previous.plan
   if (saved && (!Array.isArray(saved.sections) || !previous.input)) {
     throw new Error('本机计划格式异常，请检查存储')
   }
   const locked = !!saved && (tasks.length > 0 || saved.sections.some(s =>
     s.ids.some(id => events.some(e => e.noteId === id))))
+  return { locked, tasks, events, previous, saved, storageKey }
+}
+
+async function todayPlan(options = {}) {
+  const input = buildInput()
+  const { locked, tasks, events, previous, saved, storageKey } = planProgress(input.date)
   let plan = saved
   let custom = saved ? previous.custom : null
   let reviewFirst = saved ? previous.reviewFirst : true
@@ -125,4 +130,4 @@ async function todayPlan(options = {}) {
   return { ...present(input, plan, tasks, events, locked), custom, reviewFirst, exam: input.exam }
 }
 
-module.exports = { buildInput, requestPlan, todayPlan }
+module.exports = { buildInput, requestPlan, todayPlan, planProgress }

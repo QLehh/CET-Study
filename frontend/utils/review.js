@@ -54,4 +54,32 @@ function mixQueue(sorted) {
   return queue
 }
 
-module.exports = { day, addDays, intervals, nextReview, normalize, dueNotes, mixQueue }
+const estimates = { listening: 150, mistake: 90, writing: 180, translation: 120 }
+
+function estimateSeconds(note) {
+  return estimates[note.categoryId] || 30
+}
+
+// 与计划保持一致，每个板块先累加秒数，再各自向上取整。
+function estimateMinutes(notes) {
+  const totals = new Map()
+  for (const note of notes) {
+    totals.set(note.section, (totals.get(note.section) || 0) + estimateSeconds(note))
+  }
+  return Array.from(totals.values()).reduce((sum, seconds) => sum + Math.ceil(seconds / 60), 0)
+}
+
+// 会话是可重建的临时数据。校验不通过就回到清单，已落盘的正式自评仍然有效。
+function validSession(value) {
+  const validSegments = parts => Array.isArray(parts) && parts.every(part =>
+    part && Number.isFinite(part.start) && Number.isFinite(part.end) && part.end >= part.start)
+  return !!value && typeof value.practice === 'boolean' &&
+    Number.isInteger(value.skips) && value.skips >= 0 &&
+    Array.isArray(value.results) && value.results.every(e =>
+      e && e.noteId != null && validSegments(e.segments)) &&
+    Array.isArray(value.queue) && value.queue.length > 0 && value.queue.every(card =>
+      card && card.id != null && card.scheduleId && card.operationId &&
+      typeof card.answer === 'string' && typeof card.revealed === 'boolean' && validSegments(card.segments))
+}
+
+module.exports = { day, addDays, intervals, nextReview, normalize, dueNotes, mixQueue, validSession, estimateSeconds, estimateMinutes }

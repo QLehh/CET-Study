@@ -50,7 +50,7 @@
         <view class="row gap">
           <view class="equal">
             <view class="bold">{{selected.date}}</view>
-            <view class="section-title">{{selected.minutes}} 分钟</view>
+            <view class="section-title">{{selected.duration}}</view>
             <view class="subtitle">正式复习 {{selected.reviewed}} 条</view>
           </view>
           <view class="equal">
@@ -60,9 +60,9 @@
           </view>
         </view>
         <view class="row gap breakdown">
-          <text wx:for="{{subjects}}" wx:key="*this" class="equal">{{item}} {{selected.sections[index]}} 分</text>
+          <text wx:for="{{subjects}}" wx:key="*this" class="equal">{{item}} {{selected.breakdown[index]}}</text>
         </view>
-        <view wx:if="{{!selected.minutes && !selected.reviewed && !selected.count}}" class="subtitle empty">这天还没有学习记录</view>
+        <view wx:if="{{!selected.hasTime && !selected.reviewed && !selected.count}}" class="subtitle empty">这天还没有学习记录</view>
         <block wx:if="{{selected.count}}">
           <view class="bold empty">当日新增 · {{selected.count}} 条</view>
           <template is="notes" data="{{data: daily, list: 'daily'}}" />

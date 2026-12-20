@@ -25,9 +25,7 @@
     </view>
   </view>
 
-  <text class="today-muted">
-    已学 {{todayMinutes}} 分钟 · 正式复习 {{todayDone}} 条
-  </text>
+  <text class="today-muted">已学 {{todayMinutes}} 分钟 · 正式复习 {{todayDone}} 条</text>
 </view>
 
 <!-- 2. 学习任务卡片 -->
@@ -41,9 +39,7 @@
       <text> 条</text>
     </view>
 
-    <text class="study-desc">
-      {{reviewDetail}}
-    </text>
+    <text class="study-desc">{{reviewDetail}}</text>
 
     <view class="study-btn review-btn"
       wx:if="{{reviewCount > 0}}"
@@ -134,9 +130,7 @@
 
   <view class="today-between">
     <view>
-      <text class="study-number">
-        {{plan.practiceMinutes + plan.reviewMinutes}}
-      </text>
+      <text class="study-number">{{plan.minutes}}</text>
       <text> 分钟</text>
     </view>
     <text class="today-link">{{plan.mock ? '本地模拟计划' : '按目标推荐'}}</text>
@@ -159,12 +153,8 @@
   </view>
 
   <view class="today-between">
-    <text class="today-link">
-      新练习 {{plan.practiceMinutes}} 分钟
-    </text>
-    <text class="review-time">
-      复习 {{plan.reviewMinutes}} 分钟
-    </text>
+    <text class="today-link">新练习 {{plan.practiceMinutes}} 分钟</text>
+    <text class="review-time">复习 {{plan.reviewMinutes}} 分钟</text>
   </view>
 
 </view>

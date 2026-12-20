@@ -5,6 +5,13 @@ const { day } = require('../../utils/review')
 const { exam } = require('../../utils/exam')
 const { calculate } = require('../../utils/stats')
 
+// 不足一分钟时仍能看到有效时长，打卡阈值仍由统计模块判断。
+function duration(ms, unit) {
+  if (ms > 0 && ms < 1000) return '不足 1 秒'
+  if (ms >= 1000 && ms < 60000) return Math.floor(ms / 1000) + ' 秒'
+  return Math.floor(ms / 60000) + unit
+}
+
 function change(score, last) {
   if (last === undefined) return ''
   const delta = score - last
@@ -90,8 +97,12 @@ Page({
   },
 
   showDay(item, page) {
-    const { date, minutes, sections, reviewed, notes } = item
-    this.setData({ selected: { date, minutes, sections, reviewed, count: notes.length }, daily: paginate(notes, page) })
+    const { date, minutes, sections, reviewed, notes, elapsed, sectionTimes } = item
+    const selected = {
+      date, minutes, sections, reviewed, count: notes.length, hasTime: elapsed > 0,
+      duration: duration(elapsed, ' 分钟'), breakdown: sectionTimes.map(ms => duration(ms, ' 分'))
+    }
+    this.setData({ selected, daily: paginate(notes, page) })
   },
 
   chooseReason(e) {
