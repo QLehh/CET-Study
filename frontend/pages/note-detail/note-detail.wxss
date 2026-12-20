@@ -99,3 +99,13 @@
 .summary {
   white-space: pre-wrap;
 }
+
+.row button {
+  font-size: 28rpx;
+  padding: 18rpx;
+  line-height: 1.6;
+}
+.remove {
+  color: var(--color-danger);
+  background: white;
+}

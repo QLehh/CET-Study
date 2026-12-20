@@ -1,4 +1,4 @@
-const { categories, addNote } = require('../../utils/noteStore.js')
+const { categories, getNotes, addNote, updateNote } = require('../../utils/noteStore.js')
 
 // 按字符统计去掉首尾空白后的长度
 function count(text) {
@@ -15,6 +15,8 @@ Page({
     titleCount: 0,
     summaryCount: 0,
     error: '',
+    editing: false,
+    loadError: '',
     saving: false,
     saved: false
   },
@@ -22,11 +24,30 @@ Page({
   // 仅用可录入的分类覆盖默认值，草稿只在本页保留
   onLoad(options) {
     this.drafts = {}
+    if (options.id !== undefined) {
+      this.id = options.id
+      this.setData({ editing: true })
+      wx.setNavigationBarTitle({ title: '编辑笔记' })
+      this.loadNote()
+      return
+    }
 
     if (categories.some(item => item.id === options.categoryId)) {
       this.setData({
         categoryId: options.categoryId
       })
+    }
+  },
+
+  loadNote() {
+    try {
+      const note = getNotes().find(item => String(item.id) === String(this.id))
+      if (!note) return this.setData({ loadError: '找不到原笔记，请返回知识库' })
+      const { categoryId, title, summary, source } = note
+      this.setData({ categoryId, title, summary, source, loadError: '',
+        titleCount: count(title), summaryCount: count(summary) })
+    } catch (err) {
+      this.setData({ loadError: '读取笔记失败，请重试' })
     }
   },
 
@@ -45,6 +66,8 @@ Page({
     const id = e.currentTarget.dataset.id
     const { categoryId, title, summary, source } = this.data
     if (id === categoryId) return
+    // 编辑是在给同一条笔记改分类，不切换到空白草稿。
+    if (this.data.editing) return this.setData({ categoryId: id })
     this.drafts[categoryId] = { title, summary, source }
     const next = this.drafts[id] || { title: '', summary: '', source: '' }
     this.setData({
@@ -58,7 +81,7 @@ Page({
 
   // 校验并保存当前分类的笔记，防止重复提交
   saveNote() {
-    if (this.data.saving || this.data.saved) return
+    if (this.data.loadError || this.data.saving || this.data.saved) return
     const { categoryId, title, summary, source } = this.data
     let error = ''
     if (!title.trim()) error = '请填写标题'
@@ -72,12 +95,14 @@ Page({
 
     this.setData({ saving: true, error: '' })
     try {
-      addNote({
+      const fields = {
         categoryId,
         title: title.trim(),
         summary: summary.trim(),
         source: source.trim() || '手动录入'
-      })
+      }
+      if (this.data.editing) updateNote(this.id, fields)
+      else addNote(fields)
     } catch (err) {
       console.error(err)
       this.setData({ saving: false, error: '保存失败，请检查本地存储后重试' })

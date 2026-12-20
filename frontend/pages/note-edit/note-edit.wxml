@@ -1,8 +1,12 @@
 <view class="page">
-  <view class="page-title">记一条笔记</view>
+  <view class="page-title">{{editing ? '编辑笔记' : '记一条笔记'}}</view>
   <view class="subtitle">六级备考 · 选择类型后填写，星号为必填</view>
 
-  <block wx:if="{{!saved}}">
+  <view class="card section" wx:if="{{loadError}}">
+    <view class="error">{{loadError}}</view>
+    <button class="section" bindtap="loadNote">重新读取</button>
+  </view>
+  <block wx:elif="{{!saved}}">
     <!-- 分类选择 -->
     <view class="types">
       <view wx:for="{{categories}}" wx:key="id"
@@ -34,7 +38,7 @@
     <!-- 保存成功后只允许重试返回 -->
     <view class="error" wx:if="{{error}}">{{error}}</view>
     <button class="btn-primary section" bindtap="saveNote" disabled="{{saving}}">
-      {{saving ? '正在保存…' : '保存到知识库'}}
+      {{saving ? '正在保存…' : (editing ? '保存修改' : '保存到知识库')}}
     </button>
   </block>
   <button class="back" wx:else bindtap="back">已保存，返回上一页</button>

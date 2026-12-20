@@ -228,3 +228,16 @@ page {
 .note-title, .note-meta {
   word-break: break-all;
 }
+
+.undo {
+  position: fixed;
+  left: 32rpx;
+  right: 32rpx;
+  bottom: 48rpx;
+  padding: 24rpx;
+  border-radius: 20rpx;
+  background: var(--color-dark);
+  color: white;
+  z-index: 2;
+}
+.undo text { color: var(--color-accent); }

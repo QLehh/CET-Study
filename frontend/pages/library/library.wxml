@@ -104,8 +104,17 @@
       wx:if="{{filteredNotes.length === 0}}"
       class="empty-state"
     >
-      <view>没有找到相关笔记</view>
-      <view>试试其他关键词或分类</view>
+      <block wx:if="{{notes.length}}">
+        <view>没有找到相关笔记</view>
+        <button bindtap="resetFilters">清空筛选</button>
+      </block>
+      <block wx:else>
+        <view>还没有学习笔记</view>
+        <button bindtap="openAdd">手动记一条</button>
+      </block>
+    </view>
+    <view class="undo between" wx:if="{{canUndo}}" bindtap="undoDelete">
+      笔记已删除 <text>撤销删除</text>
     </view>
   </block>
 </view>

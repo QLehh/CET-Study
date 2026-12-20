@@ -1,4 +1,4 @@
-const { categories: types, getNotes } = require('../../utils/noteStore.js')
+const { categories: types, getNotes, undoRemaining, restoreNote } = require('../../utils/noteStore.js')
 
 Page({
   data: {
@@ -15,10 +15,36 @@ Page({
     this.reloadNotes()
   },
 
+  showUndo() {
+    clearTimeout(this.undoTimer)
+    const remaining = undoRemaining()
+    this.setData({ canUndo: remaining > 0 })
+    if (remaining > 0) this.undoTimer = setTimeout(() => this.setData({ canUndo: false }), remaining)
+  },
+
+  onHide() { clearTimeout(this.undoTimer) },
+  onUnload() { clearTimeout(this.undoTimer) },
+
+  undoDelete() {
+    try {
+      restoreNote()
+      this.reloadNotes()
+    } catch (err) {
+      this.showUndo()
+      wx.showToast({ title: '无法撤销，请检查存储或时限', icon: 'none' })
+    }
+  },
+
+  resetFilters() {
+    this.setData({ activeCategory: 'all', keyword: '' })
+    this.applyFilters()
+  },
+
   // 按全部笔记统计分类数量，再沿用当前分类和关键词筛选
   reloadNotes() {
     try {
       const notes = getNotes()
+      this.showUndo()
       const categories = [{ id: 'all', name: '全部', count: notes.length }]
       for (const type of types) {
         const count = notes.filter(note => note.categoryId === type.id).length

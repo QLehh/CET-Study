@@ -53,6 +53,10 @@
 
     </view>
 
+    <view class="row gap">
+      <button class="equal btn-primary" bindtap="editNote">编辑笔记</button>
+      <button class="equal remove" bindtap="deleteNote">删除</button>
+    </view>
   </view>
 
   <!-- 没找到笔记时显示 -->

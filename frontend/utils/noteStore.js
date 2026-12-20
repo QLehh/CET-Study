@@ -52,4 +52,46 @@ function addNote(fields) {
   return note
 }
 
-module.exports = { categories, getNotes, addNote }
+// 每次修改都重新找位置，列表筛选后的下标不能用于写回原数组。
+function locate(notes, id) {
+  const index = notes.findIndex(item => String(item.id) === String(id))
+  if (index < 0) throw new Error('笔记不存在')
+  return index
+}
+
+function updateNote(id, { categoryId, title, summary, source }) {
+  const notes = getNotes()
+  const index = locate(notes, id)
+  // 只覆盖允许编辑的字段，保留原 ID、创建时间以及全部复习进度。
+  const note = { ...notes[index], categoryId, title, summary, source, updatedAt: Date.now() }
+  notes[index] = note
+  wx.setStorageSync(KEY, notes)
+  return note
+}
+
+let removed = null
+
+function deleteNote(id) {
+  const notes = getNotes()
+  const index = locate(notes, id)
+  const [note] = notes.splice(index, 1)
+  wx.setStorageSync(KEY, notes)
+  removed = { note, index, until: Date.now() + 5000 }
+}
+
+function undoRemaining() {
+  if (removed && removed.until <= Date.now()) removed = null
+  return removed ? removed.until - Date.now() : 0
+}
+
+function restoreNote() {
+  if (!undoRemaining()) throw new Error('撤销已过期')
+  const notes = getNotes()
+  const { note, index } = removed
+  if (notes.some(item => String(item.id) === String(note.id))) throw new Error('笔记已存在')
+  notes.splice(index, 0, note)
+  wx.setStorageSync(KEY, notes)
+  removed = null
+}
+
+module.exports = { categories, getNotes, addNote, updateNote, deleteNote, undoRemaining, restoreNote }
