@@ -1,4 +1,5 @@
 const { notes: initialNotes } = require('../mock/notes.js')
+const { normalize, dueNotes, day, nextReview } = require('./review')
 const KEY = 'shiying.cet6.notes.v1'
 
 // “全部”只在列表中使用，不能作为一条笔记的类型
@@ -12,7 +13,7 @@ const categories = [
 ]
 
 // 读取本地笔记并校验记录格式
-function getNotes() {
+function readRows() {
   // 键不存在才用示例数据。已保存的 [] 表示用户清空了笔记。
   if (!wx.getStorageInfoSync().keys.includes(KEY)) {
     return initialNotes.slice()
@@ -20,13 +21,32 @@ function getNotes() {
   const notes = wx.getStorageSync(KEY)
   // 避免把损坏的缓存当作空库再写回
   if (!Array.isArray(notes) || !notes.every(note =>
-    note && note.id != null && typeof note.categoryId === 'string' &&
+    note && note.id != null && (note.events === undefined || Array.isArray(note.events)) &&
+    (note.deletedAt || (typeof note.categoryId === 'string' &&
     typeof note.title === 'string' && typeof note.summary === 'string' &&
-    typeof note.source === 'string'
+    typeof note.source === 'string'))
   )) {
     throw new Error('笔记数据格式异常')
   }
   return notes
+}
+
+function getNotes() {
+  return readRows().filter(row => !row.deletedAt).map(note => normalize(note))
+}
+
+function getEvents() {
+  return readRows().reduce((events, row) => events.concat(row.events || []), [])
+}
+
+// 删除后仅留下匿名学习记录和原 ID，供学情汇总。撤销用原记录替换这一行。
+function saveNotes(notes, deleted) {
+  const ids = new Set(notes.map(note => String(note.id)))
+  const archive = readRows().filter(row => row.deletedAt && !ids.has(String(row.id)))
+  if (deleted && deleted.events.length) {
+    archive.push({ id: deleted.id, deletedAt: Date.now(), events: deleted.events })
+  }
+  wx.setStorageSync(KEY, notes.concat(archive))
 }
 
 // 初始化复习状态，将新笔记插到列表首位
@@ -37,18 +57,18 @@ function addNote(fields) {
   const prefix = 'local-' + createdAt
   let id = prefix
   let suffix = 1
-  while (notes.some(item => String(item.id) === id)) {
+  const rows = readRows()
+  while (rows.some(item => String(item.id) === id)) {
     id = prefix + '-' + suffix
     suffix++
   }
-  const note = {
+  const note = normalize({
     ...fields,
     id,
     createdAt,
-    level: 1,
-    status: '待复习'
-  }
-  wx.setStorageSync(KEY, [note, ...notes])
+    level: 1
+  })
+  saveNotes([note, ...notes])
   return note
 }
 
@@ -65,7 +85,7 @@ function updateNote(id, { categoryId, title, summary, source }) {
   // 只覆盖允许编辑的字段，保留原 ID、创建时间以及全部复习进度。
   const note = { ...notes[index], categoryId, title, summary, source, updatedAt: Date.now() }
   notes[index] = note
-  wx.setStorageSync(KEY, notes)
+  saveNotes(notes)
   return note
 }
 
@@ -75,7 +95,7 @@ function deleteNote(id) {
   const notes = getNotes()
   const index = locate(notes, id)
   const [note] = notes.splice(index, 1)
-  wx.setStorageSync(KEY, notes)
+  saveNotes(notes, note)
   removed = { note, index, until: Date.now() + 5000 }
 }
 
@@ -90,8 +110,50 @@ function restoreNote() {
   const { note, index } = removed
   if (notes.some(item => String(item.id) === String(note.id))) throw new Error('笔记已存在')
   notes.splice(index, 0, note)
-  wx.setStorageSync(KEY, notes)
+  saveNotes(notes)
   removed = null
 }
 
-module.exports = { categories, getNotes, addNote, updateNote, deleteNote, undoRemaining, restoreNote }
+function setReviewEnabled(id, enabled) {
+  const notes = getNotes()
+  const note = notes[locate(notes, id)]
+  note.reviewEnabled = enabled
+  saveNotes(notes)
+}
+
+// 整条笔记与事件一次落盘。失败时不改页面队列，重试仍沿用同一个 operationId。
+function submitReview(input, today = day()) {
+  const { noteId, scheduleId, operationId, mode, rating, segments = [] } = input
+  const notes = getNotes()
+  const note = notes[locate(notes, noteId)]
+  if (!operationId || !['scheduled', 'practice'].includes(mode)) throw new Error('复习参数缺失')
+  const formal = mode === 'scheduled'
+  const saved = note.events.find(e => e.operationId === operationId ||
+    (formal && e.mode === 'scheduled' && e.scheduleId === scheduleId))
+  if (saved) return saved
+  if (formal && (scheduleId !== note.scheduleId || !dueNotes([note], today).length)) {
+    throw new Error('本期已失效或未到期')
+  }
+  const next = nextReview(note.level, rating, today)
+  const event = {
+    operationId, noteId, mode, rating, date: today, categoryId: note.categoryId,
+    section: note.section || '', segments, scheduleId: note.scheduleId, dueDate: note.dueDate,
+    fromLevel: note.level, toLevel: formal ? next.level : note.level,
+    nextDueDate: formal ? next.dueDate : note.dueDate
+  }
+  if (formal) {
+    note.reviewCount++
+    if (rating === 'forgot') note.forgotCount++
+    note.level = next.level
+    note.dueDate = next.dueDate
+    note.scheduleId = note.id + ':' + note.reviewCount
+  }
+  note.events.push(event)
+  saveNotes(notes)
+  return event
+}
+
+module.exports = {
+  categories, getNotes, addNote, updateNote, deleteNote, undoRemaining, restoreNote,
+  getEvents, submitReview, setReviewEnabled
+}
