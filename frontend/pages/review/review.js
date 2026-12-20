@@ -56,6 +56,7 @@ Page({
         this.due = this.due.filter(n => n.section === section && (!allowed || allowed.includes(String(n.id))))
       }
       this.renderList()
+      if (this.options.resume === '1' && this.data.resumeCount) this.resume()
     } catch (err) {
       this.setData({ loadError: true })
     }

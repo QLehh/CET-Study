@@ -1,96 +1,93 @@
-const { getNotes } = require('../../utils/noteStore')
-const { dueNotes } = require('../../utils/review')
+const { exam, key } = require('../../utils/exam')
+const { getProfile } = require('../../utils/profile')
+const { getNotes, getEvents } = require('../../utils/noteStore')
+const { getTasks } = require('../../utils/focus')
+const { day, dueNotes } = require('../../utils/review')
+const { calculate } = require('../../utils/stats')
+const { todayPlan } = require('../../utils/plan')
+
+function header(today, examDate) {
+  const name = exam() === 'cet4' ? '四级' : '六级'
+  const date = new Date(today + 'T00:00:00Z')
+  const weekday = '日一二三四五六'[date.getUTCDay()]
+  const dateText = (date.getUTCMonth() + 1) + '月' + date.getUTCDate() + '日 · 周' + weekday
+  const days = (Date.parse(examDate + 'T00:00:00Z') - date.getTime()) / 86400000
+  const countdown = !examDate ? '设置考试日' : days < 0 ? '设置下次考试'
+    : days === 0 ? '今天是考试日' : '距' + name + ' ' + days + ' 天'
+  return { dateText, countdown, examName: name + '备考' }
+}
 
 Page({
   data: {
-    // 备考信息
-    dateText: '12月4日 · 周五',
-    examName: '六级备考',
-    remainingDays: 8,
-
-    // 今日学习任务
-    reviewCount: 0,
-    reviewDetail: '',
-    practiceCount: 3,
-    practiceDetail: '听力 · 阅读 · 翻译',
-
-    // 快捷录入入口
+    loading: true, loadError: false, plan: null, planError: false,
     captureActions: [
-      { id: 'audio', icon: '♫', title: '导入音频' },
-      { id: 'manual', icon: '✎', title: '手动记一条' }
-    ],
-
-    // 学习计划
-    plan: {
-      practiceMinutes: 25,
-      reviewMinutes: 20,
-      reason: '听力还差27分，今天先练转折后的关键信息。'
-    },
-
-    streakDays: 6
+      { id: 'mistake', icon: '错', title: '记录错题' },
+      { id: 'vocabulary', icon: 'Aa', title: '收录生词' }
+    ]
   },
-  onShow() {
+
+  onShow() { return this.refresh() },
+  onHide() { this.version++ },
+  onUnload() { this.version++ },
+
+  async refresh() {
+    const version = this.version = (this.version || 0) + 1
+    this.setData({ loading: true, loadError: false, plan: null, planError: false })
     try {
-      const due = dueNotes(getNotes())
-      this.setData({ reviewCount: due.length, reviewDetail: '按到期日与遗忘次数排序' })
+      const today = day()
+      const notes = getNotes()
+      const stats = calculate(notes, getEvents(), getTasks(), today)
+      const session = wx.getStorageSync(key('session'))
+      const due = dueNotes(notes, today)
+      const resume = session && Array.isArray(session.queue) &&
+        session.queue.some(card => due.some(n => n.scheduleId === card.scheduleId))
+      const examples = due.filter(n => typeof n.id === 'number').length
+      const next = notes.filter(n => n.reviewEnabled && n.dueDate > today).map(n => n.dueDate).sort()[0]
+      this.setData({
+        ...header(today, getProfile().examDate), loading: false, resume: !!resume,
+        reviewCount: stats.due, streakDays: stats.streak, total: stats.total,
+        todayMinutes: stats.todayMinutes, todayDone: stats.todayDone,
+        reviewDetail: stats.due ? (examples ? '含示例 ' + examples + ' 条' : '优先复习逾期笔记')
+          : next ? '下次 ' + next.slice(5) : '暂无到期笔记'
+      })
     } catch (err) {
-      wx.showToast({ title: '读取失败，请到知识库重试', icon: 'none' })
+      this.setData({ loading: false, loadError: true })
+      return
+    }
+
+    // 计划服务故障时，本机笔记与复习仍可用。
+    try {
+      const plan = await todayPlan()
+      if (version !== this.version) return
+      const pending = plan.rows.filter(row => row.practiceMinutes && !row.practiceDone)
+      const first = pending.find(row => row.started) || pending.slice().sort((a, b) => b.weight - a.weight)[0]
+      this.setData({
+        plan, first: first || null, practiceCount: pending.length,
+        practiceDetail: pending.map(row => row.name).join(' · ') || '没有未完成的练习'
+      })
+    } catch (err) {
+      if (version === this.version) this.setData({ planError: true })
     }
   },
 
   openEntry(e) {
     const action = e.currentTarget.dataset.action
-  
-    // 已存在的 TabBar 页面
-    const tabRoutes = {
-      plan: '/pages/plan/plan',
-      practice: '/pages/plan/plan',
-      stats: '/pages/analysis/analysis'
+    const tabs = { plan: 'plan', stats: 'analysis', library: 'library' }
+    const fail = () => wx.showToast({ title: '页面跳转失败', icon: 'none' })
+    if (tabs[action]) {
+      const name = tabs[action]
+      return wx.switchTab({ url: '/pages/' + name + '/' + name, fail })
     }
-  
-    if (tabRoutes[action]) {
-      wx.switchTab({
-        url: tabRoutes[action],
-        fail: (err) => {
-          console.error(err)
-          wx.showToast({
-            title: '页面跳转失败',
-            icon: 'none'
-          })
-        }
-      })
-      return
+    const { first } = this.data
+    const routes = {
+      profile: '/pages/profile/profile',
+      exam: '/pages/profile/profile?tab=goal',
+      review: '/pages/review/review' + (this.data.resume ? '?resume=1' : ''),
+      manual: '/pages/note-edit/note-edit',
+      mistake: '/pages/note-edit/note-edit?categoryId=mistake',
+      vocabulary: '/pages/note-edit/note-edit?categoryId=vocabulary'
     }
-  
-    if (action === 'profile' || action === 'exam') {
-      const query = action === 'exam' ? '?tab=goal' : ''
-      wx.navigateTo({ url: '/pages/profile/profile' + query })
-      return
-    }
-
-    if (action === 'review') {
-      wx.navigateTo({ url: '/pages/review/review' })
-      return
-    }
-
-    if (action === 'manual') {
-      wx.navigateTo({ url: '/pages/note-edit/note-edit' })
-      return
-    }
-
-    // 尚未实现的功能入口
-    const names = {
-      photo: '拍照整理',
-      audio: '导入音频',
-      capture: '全部录入方式',
-      reminder: '复习提醒'
-    }
-  
-    wx.showToast({
-      title: (names[action] || '该功能') + '待开发',
-      icon: 'none'
-    })
+    if (first) routes.practice = '/pages/focus/focus?section=' + first.id + '&minutes=' + first.practiceMinutes
+    if (routes[action]) wx.navigateTo({ url: routes[action], fail })
   }
-
-
 })

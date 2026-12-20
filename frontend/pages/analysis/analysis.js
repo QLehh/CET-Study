@@ -1,66 +1,127 @@
-// pages/analysis/analysis.js
+const { getNotes, getEvents } = require('../../utils/noteStore')
+const { getTasks } = require('../../utils/focus')
+const { getProfile, sum, subjects, limits } = require('../../utils/profile')
+const { day } = require('../../utils/review')
+const { exam } = require('../../utils/exam')
+const { calculate } = require('../../utils/stats')
+
+function change(score, last) {
+  if (last === undefined) return ''
+  const delta = score - last
+  return delta ? '较上次 ' + (delta > 0 ? '+' : '') + delta : '与上次持平'
+}
+
+function gap(score, target) {
+  if (target === null) return ''
+  if (score === target) return '已达标'
+  return (score > target ? '超目标 ' : '距目标 ') + Math.abs(target - score)
+}
+
+// 档案已按考试日期倒序排好，先取最近五场再反转，横轴从旧到新。
+function trend({ mocks, target }) {
+  return mocks.slice(0, 5).map((mock, i) => {
+    const previous = mocks[i + 1]
+    const total = sum(mock.scores)
+    return {
+      id: mock.id, name: mock.name, date: mock.date, label: mock.date.slice(5),
+      total, height: Math.round(total / 710 * 160),
+      change: change(total, previous && sum(previous.scores)), gap: gap(total, target && sum(target)),
+      parts: mock.scores.map((score, j) => ({
+        name: subjects[j], score, width: Math.round(score / limits[j] * 100),
+        change: change(score, previous && previous.scores[j]), gap: gap(score, target && target[j])
+      }))
+    }
+  }).reverse()
+}
+
+// 完整分组保留在页面实例里，只把当前页的标题和 ID 传给视图。
+function paginate(rows, index = 0) {
+  const pages = Math.ceil(rows.length / 5)
+  const page = Math.max(0, Math.min(index, pages - 1))
+  return { page, pages, rows: rows.slice(page * 5, page * 5 + 5) }
+}
+
 Page({
-
-  /**
-   * 页面的初始数据
-   */
   data: {
-
+    tab: 'activity', error: '', subjects, weekdays: ['一', '二', '三', '四', '五', '六', '日']
   },
 
-  /**
-   * 生命周期函数--监听页面加载
-   */
-  onLoad(options) {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面初次渲染完成
-   */
-  onReady() {
-
-  },
-
-  /**
-   * 生命周期函数--监听页面显示
-   */
   onShow() {
-
+    this.reload()
   },
 
-  /**
-   * 生命周期函数--监听页面隐藏
-   */
-  onHide() {
-
+  reload() {
+    try {
+      const current = exam()
+      const today = day()
+      const same = current === this.data.exam && today === this.data.today
+      const profile = getProfile()
+      const mocks = trend(profile)
+      const { calendar, reasons, ...stats } = calculate(getNotes(), getEvents(), getTasks())
+      this.calendar = calendar
+      this.reasons = reasons
+      const selected = same && calendar.find(d => d.date === this.data.selected.date)
+      const causePage = same ? this.data.causes.page : 0
+      this.setData({
+        error: '', exam: current, today, stats, mocks, mock: mocks[mocks.length - 1] || null,
+        target: profile.target ? sum(profile.target) : null,
+        calendar: calendar.map(({ date, label, heat, future }) => ({ date, label, heat, future })),
+        causes: paginate(reasons.map(({ name, count }) => ({ name, count })), causePage)
+      })
+      this.showDay(selected || calendar.find(d => d.date === today), same ? this.data.daily.page : 0)
+      const reason = same && reasons.find(r => r.name === this.data.reason)
+      this.showReason(reason, same ? this.data.matches.page : 0)
+    } catch (err) {
+      this.setData({ error: '学情读取失败，请检查本机存储后重试' })
+    }
   },
 
-  /**
-   * 生命周期函数--监听页面卸载
-   */
-  onUnload() {
-
+  switchTab(e) {
+    this.setData({ tab: e.currentTarget.dataset.tab })
   },
 
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
-  onPullDownRefresh() {
-
+  selectMock(e) {
+    this.setData({ mock: this.data.mocks[e.currentTarget.dataset.index] })
   },
 
-  /**
-   * 页面上拉触底事件的处理函数
-   */
-  onReachBottom() {
-
+  chooseDay(e) {
+    const item = this.calendar[e.currentTarget.dataset.index]
+    if (item && !item.future) this.showDay(item)
   },
 
-  /**
-   * 用户点击右上角分享
-   */
-  onShareAppMessage() {
+  showDay(item, page) {
+    const { date, minutes, sections, reviewed, notes } = item
+    this.setData({ selected: { date, minutes, sections, reviewed, count: notes.length }, daily: paginate(notes, page) })
+  },
 
-  }
+  chooseReason(e) {
+    const name = e.currentTarget.dataset.name
+    this.showReason(name !== this.data.reason && this.reasons.find(r => r.name === name))
+  },
+
+  showReason(reason, page) {
+    this.setData({ reason: reason ? reason.name : '', matches: paginate(reason ? reason.notes : [], page) })
+  },
+
+  turn(e) {
+    const { list, step } = e.currentTarget.dataset
+    const page = this.data[list].page + Number(step)
+    if (list === 'daily') this.showDay(this.calendar.find(d => d.date === this.data.selected.date), page)
+    if (list === 'matches') this.showReason(this.reasons.find(r => r.name === this.data.reason), page)
+    if (list === 'causes') {
+      this.showReason(null)
+      this.setData({ causes: paginate(this.reasons.map(({ name, count }) => ({ name, count })), page) })
+    }
+  },
+
+  detail(e) {
+    wx.navigateTo({ url: '/pages/note-detail/note-detail?id=' + e.currentTarget.dataset.id })
+  },
+
+  profile(e) {
+    wx.navigateTo({ url: '/pages/profile/profile?tab=' + e.currentTarget.dataset.tab })
+  },
+
+  plan() { wx.switchTab({ url: '/pages/plan/plan' }) },
+  review() { wx.navigateTo({ url: '/pages/review/review' }) }
 })

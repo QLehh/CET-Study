@@ -40,7 +40,7 @@
       <view class="card menu">
         <view class="between line" data-id="goal" bindtap="chooseTab">备考目标<text class="subtitle">编辑目标与时长 ›</text></view>
         <view class="between line" data-id="score" bindtap="chooseTab">模考成绩<text class="subtitle">{{mocks.length ? '最近 ' + mocks[0].total + ' 分' : '录入第一次模考'}} ›</text></view>
-        <view class="between line" data-id="analysis" bindtap="go">学情分析<text class="subtitle">查看学习足迹 ›</text></view>
+        <view class="between line" data-id="analysis" bindtap="go">学情分析<text class="subtitle">已学 {{studyDays}} 天 · 连续 {{streak}} 天 ›</text></view>
         <view class="between line" data-id="plan" bindtap="go">今日计划<text class="subtitle">查看时间分配 ›</text></view>
       </view>
       <view class="subtitle section">四级和六级的笔记、成绩与计划分别保存在这台设备上。</view>

@@ -64,6 +64,19 @@ function present(input, plan, tasks, events, locked) {
     return { ...s, gap, weight, name: sections[i].name, exercise: names[i], ids, completed, overflow,
       practiceDone: !!(task && task.done), started: !!task, errors: input.errors[i] }
   })
+  // 每个板块最多有一组复习任务和一项新练习。移除的未做卡不算完成。
+  let totalTasks = 0
+  let doneTasks = 0
+  for (const row of rows) {
+    if (row.ids.length || row.completed) {
+      totalTasks++
+      if (!row.ids.length) doneTasks++
+    }
+    if (row.practiceMinutes) {
+      totalTasks++
+      if (row.practiceDone) doneTasks++
+    }
+  }
   const sum = values => values ? values.reduce((a, b) => a + b, 0) : null
   const scores = sum(input.scores)
   const target = sum(input.target)
@@ -75,7 +88,7 @@ function present(input, plan, tasks, events, locked) {
     reason = priority.name + gap + '近两周记录错因 ' + priority.errors + ' 条，建议优先练习。'
   }
   if (locked) reason = '今日已开始，保留本轮预算。新资料将用于下一次推荐。'
-  return { rows, minutes: plan.minutes, reviewMinutes, practiceMinutes: plan.minutes - reviewMinutes,
+  return { rows, doneTasks, totalTasks, minutes: plan.minutes, reviewMinutes, practiceMinutes: plan.minutes - reviewMinutes,
     scores, target, reason, locked, mock: !baseUrl,
     gap: target !== null && scores !== null ? target - scores : null }
 }

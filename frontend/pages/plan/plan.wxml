@@ -29,6 +29,7 @@
     </view>
     <view class="explain">
       <view>{{plan.reason}}</view>
+      <view class="subtitle">已完成 {{plan.doneTasks}} / {{plan.totalTasks}} 项</view>
       <view class="subtitle">{{plan.mock ? '本地模拟计划' : '在线计划'}} · {{plan.locked ? '已有学习进度，保留原分配' : (plan.custom ? '今日已手动调整' : '按当前资料分配')}}</view>
     </view>
     <view class="card editor" wx:if="{{editing}}">

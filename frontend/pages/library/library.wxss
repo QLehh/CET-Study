@@ -116,6 +116,7 @@ page {
 /* ===== 5. 统计区 ===== */
 .stats {
   display: flex;
+  align-items: center;
   padding: 24rpx 12rpx;
   background: #e8ecfc;
   border-radius: 24rpx;
@@ -156,7 +157,8 @@ page {
 }
 
 .section-title {
-  font-size: 32rpx;
+  font-size: 29rpx;
+  padding: 16rpx 0;
   font-weight: bold;
 }
 
@@ -191,6 +193,9 @@ page {
 .note-title {
   font-size: 28rpx;
   font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .note-summary {
@@ -207,7 +212,8 @@ page {
 .note-meta {
   margin-top: 10rpx;
   font-size: 22rpx;
-  color: #9b824c;
+  gap: 8rpx;
+  color: var(--color-muted);
 }
 
 .note-arrow {
@@ -224,9 +230,74 @@ page {
   line-height: 2;
 }
 
-/* 长标题与来源允许换行，摘要仍只显示一行 */
-.note-title, .note-meta {
-  word-break: break-all;
+.type-tag {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 74rpx;
+  min-height: 82rpx;
+  padding: 8rpx;
+  border-radius: 18rpx;
+  font-size: 22rpx;
+  font-weight: bold;
+}
+.mistake { background: #fce7ed; color: #ab3056; }
+.vocabulary { background: #ddf4ed; color: #14735d; }
+.listening { background: #e0effd; color: #246b9e; }
+.writing { background: #ece7fc; color: #6747a1; }
+.translation { background: #ffecdb; color: #a45219; }
+.reading { background: #fff2ca; color: #805700; }
+
+.source {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.example, .status {
+  flex-shrink: 0;
+}
+.example {
+  font-size: 20rpx;
+  background: var(--color-bg);
+  padding: 0 6rpx;
+  border-radius: 6rpx;
+}
+.status {
+  color: #87600f;
+}
+.level {
+  color: var(--color-primary);
+  font-size: 24rpx;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+.meter {
+  display: flex;
+  gap: 4rpx;
+  margin-top: 12rpx;
+}
+.bar {
+  width: 10rpx;
+  height: 22rpx;
+  border-radius: 6rpx;
+  background: var(--color-border);
+}
+.filled {
+  background: var(--color-primary);
+}
+.more {
+  text-align: center;
+  color: var(--color-primary);
+  padding: 28rpx;
+}
+.empty-state button {
+  margin-top: 24rpx;
+  font-size: 28rpx;
+  background: var(--color-primary);
+  color: white;
 }
 
 .undo {

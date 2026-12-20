@@ -1,1 +1,52 @@
-/* pages/analysis/analysis.wxss */
+.analysis { padding-bottom: calc(36rpx + env(safe-area-inset-bottom)); word-break: break-all; }
+.analysis .btn-primary { width: 100%; line-height: 1.5; padding: 24rpx; }
+.tabs, .card { margin-bottom: 20rpx; }
+.card { border: 1px solid #efeee9; }
+.tabs { background: #edece6; padding: 8rpx; border-radius: 20rpx; }
+.tab { text-align: center; padding: 18rpx 0; color: var(--color-muted); }
+.active { background: white; color: var(--color-dark); font-weight: bold; border-radius: 16rpx; }
+.bold { font-weight: bold; }
+.blue { color: var(--color-primary); }
+.tap { padding: 20rpx 0; }
+.empty { margin-top: 18rpx; }
+
+/* 周一到周日占七列，选中日期描边，未来的日期不参与统计。 */
+.overview { text-align: center; }
+.overview .equal + .equal { border-left: 1px solid var(--color-border); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10rpx;
+  text-align: center;
+  margin: 20rpx 0;
+}
+.cell { border-radius: 12rpx; line-height: 62rpx; font-size: 25rpx; }
+.scale { width: 20rpx; height: 20rpx; border-radius: 5rpx; margin: 0 3rpx; }
+.heat-0 { background: #efeee9; }
+.heat-1 { background: #e2e8ff; }
+.heat-2 { background: #b6c5ff; }
+.heat-3 { color: white; background: #627bd1; }
+.heat-4 { color: white; background: var(--color-primary); }
+.selected { box-shadow: inset 0 0 0 4rpx #172137; font-weight: bold; }
+.future { color: #b9b9b5; background: #f5f4f0; }
+.breakdown { margin-top: 18rpx; background: var(--color-bg); padding: 14rpx; font-size: 24rpx; text-align: center; }
+.line { min-height: 84rpx; border-bottom: 1px solid #efeee9; padding: 12rpx 0; }
+.dot { width: 14rpx; height: 14rpx; border-radius: 50%; background: var(--color-danger); }
+.matches { padding: 0 20rpx; background: var(--color-bg); }
+.truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 同一满分刻度，点击柱形切换本次成绩。 */
+.chart { align-items: flex-end; margin: 20rpx 0 14rpx; }
+.point { align-items: center; font-size: 24rpx; color: var(--color-muted); padding: 12rpx 0; }
+.bar { width: 46rpx; min-height: 2rpx; margin: 8rpx 0; background: #c3cff8; border-radius: 10rpx 10rpx 0 0; }
+.chosen { color: var(--color-primary); font-weight: bold; }
+.chosen .bar { background: var(--color-primary); }
+.chip { background: var(--color-primary-light); color: var(--color-primary); padding: 6rpx 10rpx; border-radius: 10rpx; font-size: 23rpx; }
+.part { margin-top: 28rpx; }
+.track, .fill { height: 12rpx; border-radius: 12rpx; }
+.track { background: #efeee9; margin-top: 12rpx; }
+.part-0 { background: #4585bb; }
+.part-1 { background: var(--color-success); }
+.part-2 { background: #8364be; }
+.plan { background: var(--color-dark); color: white; }
+.hint { color: #ccd4e9; font-size: 24rpx; }

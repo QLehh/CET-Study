@@ -1,2 +1,130 @@
-<!--pages/analysis/analysis.wxml-->
-<view>学情分析</view>
+<template name="pager">
+  <view wx:if="{{data.pages > 1}}" class="between subtitle">
+    <view class="link tap" wx:if="{{data.page}}" data-list="{{list}}" data-step="-1" bindtap="turn">‹ 上一页</view>
+    <view>{{data.page + 1}} / {{data.pages}}</view>
+    <view class="link tap" wx:if="{{data.page + 1 < data.pages}}" data-list="{{list}}" data-step="1" bindtap="turn">下一页 ›</view>
+  </view>
+</template>
+
+<template name="notes">
+  <view class="between gap line" wx:for="{{data.rows}}" wx:key="id" data-id="{{item.id}}" bindtap="detail">
+    <text class="equal truncate">{{item.title}}</text><text class="link">查看 ›</text>
+  </view>
+  <template is="pager" data="{{data, list}}" />
+</template>
+
+<view class="page analysis">
+  <view wx:if="{{error}}" class="card section">
+    <view>{{error}}</view>
+    <button class="btn-primary section" bindtap="reload">重新读取</button>
+  </view>
+  <block wx:elif="{{stats}}">
+    <view class="row tabs">
+      <view class="equal tab {{tab === 'score' ? 'active' : ''}}" data-tab="score" bindtap="switchTab">模考表现</view>
+      <view class="equal tab {{tab === 'activity' ? 'active' : ''}}" data-tab="activity" bindtap="switchTab">学习足迹</view>
+    </view>
+
+    <block wx:if="{{tab === 'activity'}}">
+      <view class="card row overview">
+        <view class="equal"><view class="section-title">{{stats.days}} 天</view><view class="subtitle">累计学习</view></view>
+        <view class="equal"><view class="section-title">{{stats.todayMinutes}} 分</view><view class="subtitle">今日时长</view></view>
+        <view class="equal"><view class="section-title">{{stats.streak}} 天</view><view class="subtitle">连续打卡</view></view>
+      </view>
+      <view class="card">
+        <view class="between">
+          <text class="section-title">学习热力图</text>
+          <text class="subtitle">{{exam === 'cet4' ? '四级' : '六级'}} · 近四周</text>
+        </view>
+        <view class="grid">
+          <view class="subtitle" wx:for="{{weekdays}}" wx:key="*this">{{item}}</view>
+          <view wx:for="{{calendar}}" wx:key="date" bindtap="chooseDay" data-index="{{index}}"
+            aria-label="{{item.date}} {{item.future ? '未到' : '查看学习记录'}}"
+            class="cell heat-{{item.heat}} {{item.future ? 'future' : ''}} {{selected.date === item.date ? 'selected' : ''}}">{{item.label}}</view>
+        </view>
+        <view class="between subtitle">
+          <view class="row">少<view class="scale heat-{{item}}" wx:for="{{[0,1,2,3,4]}}" wx:key="*this"></view>多</view>
+          <text>点击日期查看明细</text>
+        </view>
+      </view>
+      <view class="card">
+        <view class="row gap">
+          <view class="equal">
+            <view class="bold">{{selected.date}}</view>
+            <view class="section-title">{{selected.minutes}} 分钟</view>
+            <view class="subtitle">正式复习 {{selected.reviewed}} 条</view>
+          </view>
+          <view class="equal">
+            <view class="bold">近 14 天复习率</view>
+            <view class="section-title blue">{{stats.rate}}</view>
+            <view class="subtitle">已复习 {{stats.completed}} / {{stats.scheduled}} 期</view>
+          </view>
+        </view>
+        <view class="row gap breakdown">
+          <text wx:for="{{subjects}}" wx:key="*this" class="equal">{{item}} {{selected.sections[index]}} 分</text>
+        </view>
+        <view wx:if="{{!selected.minutes && !selected.reviewed && !selected.count}}" class="subtitle empty">这天还没有学习记录</view>
+        <block wx:if="{{selected.count}}">
+          <view class="bold empty">当日新增 · {{selected.count}} 条</view>
+          <template is="notes" data="{{data: daily, list: 'daily'}}" />
+        </block>
+      </view>
+      <view class="card">
+        <view class="between"><text class="section-title">高频错因</text><text class="subtitle">近 14 天</text></view>
+        <view class="subtitle empty" wx:if="{{!causes.rows.length}}">记录错题或听力笔记时填写主错因，之后可以在这里回查。</view>
+        <block wx:for="{{causes.rows}}" wx:key="name">
+          <view class="between gap line" data-name="{{item.name}}" bindtap="chooseReason">
+            <text class="dot"></text><text class="equal">{{item.name}}</text>
+            <text class="link">{{item.count}} 条　{{reason === item.name ? '收起' : '展开'}}</text>
+          </view>
+          <view wx:if="{{item.name === reason}}" class="matches">
+            <template is="notes" data="{{data: matches, list: 'matches'}}" />
+          </view>
+        </block>
+        <template is="pager" data="{{data: causes, list: 'causes'}}" />
+      </view>
+      <button class="btn-primary" bindtap="review">{{stats.due ? '去复习 ' + stats.due + ' 条' : '查看下次复习安排'}}　→</button>
+    </block>
+
+    <block wx:else>
+      <view class="card">
+        <view class="between">
+          <view class="section-title">{{exam === 'cet4' ? '四级' : '六级'}}模考趋势</view>
+          <view class="link tap" bindtap="profile" data-tab="goal">{{target ? '目标 ' + target + ' 分' : '设置目标'}} ›</view>
+        </view>
+        <block wx:if="{{mock}}">
+          <view class="row gap">
+            <text class="number">{{mock.total}}</text><text class="subtitle">/ 710</text>
+            <text class="chip" wx:if="{{mock.change}}">{{mock.change}}</text>
+            <text class="subtitle">{{mock.gap}}</text>
+          </view>
+          <view class="row chart">
+            <view wx:for="{{mocks}}" wx:key="id" class="equal column point {{mock.id === item.id ? 'chosen' : ''}}"
+              bindtap="selectMock" data-index="{{index}}">
+              <text>{{item.total}}</text>
+              <view class="bar" style="height: {{item.height}}rpx"></view>
+              <text>{{item.label}}</text>
+            </view>
+          </view>
+          <view class="subtitle">最近 {{mocks.length}} 次 · 点选柱形查看该次分项</view>
+        </block>
+        <view wx:else class="subtitle empty">保存一次模考后，这里会显示总分趋势和分项表现。</view>
+      </view>
+      <view wx:if="{{mock}}" class="card">
+        <view class="subtitle">{{mock.date}}</view>
+        <view class="section-title">{{mock.name}}</view>
+        <view class="part" wx:for="{{mock.parts}}" wx:key="name">
+          <view class="between gap">
+            <text class="bold">{{item.name}}　{{item.score}}</text>
+            <text class="subtitle">{{item.change}}　{{item.gap}}</text>
+          </view>
+          <view class="track"><view class="fill part-{{index}}" style="width: {{item.width}}%"></view></view>
+        </view>
+      </view>
+      <view class="card plan between" bindtap="plan">
+        <view><view class="bold">今日计划</view><view class="hint">按成绩差距和错因安排练习时间</view></view>
+        <text>→</text>
+      </view>
+      <button class="btn-primary" data-tab="score" bindtap="profile">＋ {{mock ? '录入模考成绩' : '录入第一次模考'}}</button>
+    </block>
+  </block>
+</view>

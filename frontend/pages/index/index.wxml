@@ -1,11 +1,17 @@
 <view class="today-page">
 
+<view wx:if="{{loading}}" class="card">正在读取本机学习记录…</view>
+<view wx:elif="{{loadError}}" class="card">
+  <view class="today-section-title">读取学习记录失败</view>
+  <button class="section" bindtap="refresh">重新读取</button>
+</view>
+<block wx:else>
 <!-- 1. 备考信息 -->
 <view class="today-header">
   <view class="today-between">
     <view class="date-row">
       <text>{{dateText}}</text>
-      <text class="countdown">距六级 {{remainingDays}} 天</text>
+      <text class="countdown" bindtap="openEntry" data-action="exam">{{countdown}}</text>
     </view>
     <text class="today-link" bindtap="openEntry"
       data-action="exam">{{examName}} ⌄</text>
@@ -14,13 +20,13 @@
   <view class="today-between">
     <text class="today-title">今天学什么？</text>
     <view class="header-actions">
-      <text bindtap="openEntry" data-action="reminder">提醒</text>
+      <text bindtap="openEntry" data-action="library">知识库</text>
       <text bindtap="openEntry" data-action="profile">我的</text>
     </view>
   </view>
 
   <text class="today-muted">
-    {{reviewCount > 0 ? '先复习到期笔记，再开始新练习。' : '今天的复习已完成。'}}
+    已学 {{todayMinutes}} 分钟 · 正式复习 {{todayDone}} 条
   </text>
 </view>
 
@@ -36,13 +42,13 @@
     </view>
 
     <text class="study-desc">
-      {{reviewCount > 0 ? reviewDetail : '暂无到期笔记'}}
+      {{reviewDetail}}
     </text>
 
     <view class="study-btn review-btn"
       wx:if="{{reviewCount > 0}}"
       bindtap="openEntry" data-action="review">
-      <text>开始复习</text>
+      <text>{{resume ? '继续复习' : '开始复习'}}</text>
       <text>→</text>
     </view>
 
@@ -51,7 +57,7 @@
     </view>
   </view>
 
-  <view class="study-card practice-card">
+  <view wx:if="{{plan}}" class="study-card practice-card">
     <text class="study-label">今日新练习</text>
 
     <view>
@@ -64,15 +70,20 @@
     <view class="study-btn practice-btn"
       wx:if="{{practiceCount > 0}}"
       bindtap="openEntry" data-action="practice">
-      <text>开始练习</text>
+      <text>{{first.started ? '继续练习' : '开始练习'}}</text>
       <text>→</text>
     </view>
 
-    <view class="study-btn practice-btn" wx:else>
-      暂无新练习
+    <view class="study-btn practice-btn" wx:else bindtap="openEntry" data-action="plan">
+      查看计划
     </view>
   </view>
 
+  <view wx:else class="study-card practice-card">
+    <text class="study-label">今日新练习</text>
+    <text>{{planError ? '加载计划失败' : '正在生成计划…'}}</text>
+    <view wx:if="{{planError}}" class="study-btn practice-btn" bindtap="refresh">重试</view>
+  </view>
 </view>
 
 <!-- 3. 快速录入 -->
@@ -81,17 +92,17 @@
   <view class="today-between">
     <text class="today-section-title">快速录入</text>
     <text class="today-link" bindtap="openEntry"
-      data-action="capture">全部方式 ›</text>
+      data-action="library">查看知识库 ›</text>
   </view>
 
   <view class="photo-card"
-    bindtap="openEntry" data-action="photo">
+    bindtap="openEntry" data-action="manual">
 
-    <view class="capture-icon">▣</view>
+    <view class="capture-icon">✎</view>
 
     <view class="photo-content">
-      <view class="today-bold">拍一页，自动整理成笔记</view>
-      <view class="today-muted">识别错题、生词或手写笔记</view>
+      <view class="today-bold">{{total ? '手动记一条笔记' : '录入第一条笔记'}}</view>
+      <view class="today-muted">写下题面和答案，明天开始复习</view>
     </view>
 
     <text class="today-link">›</text>
@@ -113,7 +124,7 @@
 </view>
 
 <!-- 4. 今日学习计划 -->
-<view class="plan-card">
+<view class="plan-card" wx:if="{{plan}}">
 
   <view class="today-between">
     <text class="today-section-title">今日学习计划</text>
@@ -128,10 +139,11 @@
       </text>
       <text> 分钟</text>
     </view>
-    <text class="today-link">按目标推荐</text>
+    <text class="today-link">{{plan.mock ? '本地模拟计划' : '按目标推荐'}}</text>
   </view>
 
   <view class="today-muted">{{plan.reason}}</view>
+  <view class="today-muted">已完成 {{plan.doneTasks}} / {{plan.totalTasks}} 项 · 已学 {{todayMinutes}} / {{plan.minutes}} 分钟</view>
 
   <!-- 学习时间分配条 -->
   <view class="time-bar">
@@ -164,4 +176,5 @@
     data-action="stats">学习足迹 ›</text>
 </view>
 
+  </block>
 </view>

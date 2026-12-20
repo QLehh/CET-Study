@@ -223,3 +223,15 @@
 .study-streak {
   padding: 24rpx 0;
 }
+.header-actions text, .today-header .today-link {
+  padding: 16rpx 4rpx;
+  color: var(--color-primary);
+}
+.study-desc { line-height: 1.6; }
+.today-page { padding-bottom: calc(30rpx + env(safe-area-inset-bottom)); }
+@media (max-width: 340px) {
+  .study-card { padding: 20rpx; }
+  .study-btn { padding: 16rpx 12rpx; }
+  .today-title { font-size: 36rpx; }
+  .capture-item { padding: 18rpx 12rpx; }
+}

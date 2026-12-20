@@ -9,7 +9,7 @@
     <view class="header">
       <view class="title">知识库</view>
       <view class="subtitle">
-        KNOWLEDGE LIBRARY · {{notes.length}} 条
+        KNOWLEDGE LIBRARY · {{exam === 'cet4' ? '四级' : '六级'}} · {{notes.length}} 条
       </view>
     </view>
 
@@ -18,7 +18,7 @@
       <view class="search-box">
         <input
           class="search-input"
-          placeholder="搜标题、内容或来源"
+          placeholder="搜标题、内容、错因或来源"
           value="{{keyword}}"
           bindinput="onSearchInput"
           />
@@ -33,11 +33,12 @@
     </view>
 
     <!-- 横向分类列表 -->
-    <scroll-view class="category-scroll" scroll-x>
+    <scroll-view class="category-scroll" scroll-x scroll-into-view="type-{{activeCategory}}">
       <view class="category-list">
         <view
           wx:for="{{categories}}"
           wx:key="id"
+          id="type-{{item.id}}"
           class="category-item {{activeCategory === item.id ? 'active' : ''}}"
           data-id="{{item.id}}"
           bindtap="onCategoryTap"
@@ -47,29 +48,37 @@
       </view>
     </scroll-view>
 
-    <!-- 统计区域：后续实现真实学情统计 -->
-    <view class="stats">
+    <!-- 筛选只影响下方列表，统计条始终展示当前考试的全库数据 -->
+    <view class="stats" bindtap="openStats" aria-label="查看学情">
       <view class="stat-item">
-        <view class="stat-value">{{notes.length}} 条</view>
+        <view class="stat-value">{{total}}</view>
         <view class="stat-label">全部知识</view>
       </view>
 
       <view class="stat-item">
-        <view class="stat-value">--</view>
+        <view class="stat-value">+{{weekNew}}</view>
         <view class="stat-label">本周新增</view>
       </view>
 
       <view class="stat-item">
-        <view class="stat-value">--</view>
+        <view class="stat-value">{{mastery}}</view>
         <view class="stat-label">掌握率</view>
       </view>
+      <view class="stat-item">
+        <view class="stat-value">{{due}}</view>
+        <view class="stat-label">待复习</view>
+      </view>
+      <text class="note-arrow">›</text>
     </view>
 
     <view class="section-header">
-      <text class="section-title">最近收录</text>
-      <text class="section-action">
-        共 {{filteredNotes.length}} 条
-      </text>
+      <picker range="{{sortNames}}" value="{{sortIndex}}" bindchange="onSort">
+        <view class="section-title">{{sortNames[sortIndex]}} ﹀</view>
+      </picker>
+      <view class="row gap">
+        <text class="section-action">{{matches}} 条</text>
+        <view class="category-item {{dueOnly ? 'active' : ''}}" bindtap="toggleDue">只看待复习</view>
+      </view>
     </view>
     <!-- 渲染筛选后的笔记 -->
     <view class="note-list">
@@ -80,6 +89,7 @@
             data-id="{{item.id}}"
             bindtap="openNote"
       >
+        <view class="type-tag {{item.categoryId}}">{{item.typeName}}</view>
         <view class="note-content">
           <view class="note-title">
             {{item.title}}
@@ -89,14 +99,24 @@
             {{item.summary}}
           </view>
 
-          <view class="note-meta">
-            {{item.source}} · L{{item.level}} · {{item.status}}
+          <view class="row note-meta">
+            <text wx:if="{{item.example}}" class="example">示例</text>
+            <text class="source">{{item.source}}</text>
+            <text class="status">{{item.status}}</text>
           </view>
         </view>
-
-        <text class="note-arrow">›</text>
+        <view class="level">
+          <view>L{{item.level}}　›</view>
+          <view class="meter" aria-hidden="true">
+            <view wx:for="{{levels}}" wx:for-item="step" wx:key="*this"
+              class="bar {{step <= item.level ? 'filled' : ''}}"></view>
+          </view>
+        </view>
       </view>
 
+    </view>
+    <view class="more" wx:if="{{matches > filteredNotes.length}}" bindtap="onReachBottom">
+      加载更多 · {{filteredNotes.length}} / {{matches}}
     </view>
 
     <!-- 搜索无结果 -->
@@ -106,10 +126,12 @@
     >
       <block wx:if="{{notes.length}}">
         <view>没有找到相关笔记</view>
+        <view class="subtitle">换个关键词，或查看其他分类</view>
         <button bindtap="resetFilters">清空筛选</button>
       </block>
       <block wx:else>
         <view>还没有学习笔记</view>
+        <view class="subtitle">记下第一条要练的内容，明天回来复习。</view>
         <button bindtap="openAdd">手动记一条</button>
       </block>
     </view>

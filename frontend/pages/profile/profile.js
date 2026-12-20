@@ -1,6 +1,8 @@
 const { exam, switchExam } = require('../../utils/exam')
 const { day } = require('../../utils/review')
-const { getNotes } = require('../../utils/noteStore')
+const { getTasks } = require('../../utils/focus')
+const { calculate } = require('../../utils/stats')
+const { getNotes, getEvents } = require('../../utils/noteStore')
 const { subjects, limits, durations, sum, checkScores, splitTarget, getProfile,
   saveGoal, saveMock, deleteMock } = require('../../utils/profile')
 
@@ -39,12 +41,13 @@ Page({
   reload() {
     try {
       const profile = getProfile()
+      const stats = calculate(getNotes(), getEvents(), getTasks())
       const mocks = profile.mocks.map(item => ({ ...item, total: sum(item.scores) }))
       const goal = profile.target ? profile.target.map(String) : empty()
       const targetTotal = checkScores(goal).total
       const today = day()
       this.setData({
-        profile, mocks, today, exam: exam(), noteCount: getNotes().length,
+        profile, mocks, today, exam: exam(), noteCount: stats.total, studyDays: stats.days, streak: stats.streak,
         targetTotal, goal, goalTotal: targetTotal,
         minutes: profile.nextMinutes || profile.minutes, date: profile.examDate,
         goalErrors: [], totalInput: '', error: '', busy: false, dirty: false
@@ -131,6 +134,7 @@ Page({
       } else {
         // 刷新成绩列表时保留另一个标签里尚未提交的目标。
         const profile = getProfile()
+      const stats = calculate(getNotes(), getEvents(), getTasks())
         const mocks = profile.mocks.map(item => ({ ...item, total: sum(item.scores) }))
         const { goal, totalInput, date, minutes } = this.data
         const original = profile.target ? profile.target.map(String) : empty()
