@@ -1,4 +1,4 @@
-const { exam, key } = require('../../utils/exam')
+const { exam, key, switchExam } = require('../../utils/exam')
 const { getProfile } = require('../../utils/profile')
 const { getNotes, getEvents } = require('../../utils/noteStore')
 const { getTasks } = require('../../utils/focus')
@@ -19,11 +19,7 @@ function header(today, examDate) {
 
 Page({
   data: {
-    loading: true, loadError: false, plan: null, planError: false,
-    captureActions: [
-      { id: 'mistake', icon: '错', title: '记录错题' },
-      { id: 'vocabulary', icon: 'Aa', title: '收录生词' }
-    ]
+    loading: true, loadError: false, plan: null, planError: false
   },
 
   onShow() { return this.refresh() },
@@ -32,7 +28,7 @@ Page({
 
   async refresh() {
     const version = this.version = (this.version || 0) + 1
-    this.setData({ loading: true, loadError: false, plan: null, planError: false })
+    this.setData({ loading: true, loadError: false, plan: null, first: null, planError: false })
     try {
       const today = day()
       const notes = getNotes()
@@ -41,13 +37,16 @@ Page({
       const due = dueNotes(notes, today)
       const resume = validSession(session) &&
         session.queue.some(card => due.some(n => n.scheduleId === card.scheduleId))
-      const examples = due.filter(n => typeof n.id === 'number').length
+      const breakdown = ['听力','生词','其他'].map((name,i) => {
+        const count = due.filter(n => (n.categoryId === 'listening' ? 0 : n.categoryId === 'vocabulary' ? 1 : 2) === i).length
+        return count ? name + ' ' + count : ''
+      }).filter(Boolean).join(' · ')
       const next = notes.filter(n => n.reviewEnabled && n.dueDate > today).map(n => n.dueDate).sort()[0]
       this.setData({
         ...header(today, getProfile().examDate), loading: false, resume: !!resume,
         reviewCount: stats.due, streakDays: stats.streak, total: stats.total,
         todayMinutes: stats.todayMinutes, todayDone: stats.todayDone,
-        reviewDetail: stats.due ? (examples ? '含示例 ' + examples + ' 条' : '优先复习逾期笔记')
+        reviewDetail: stats.due ? breakdown
           : next ? '下次 ' + next.slice(5) : '暂无到期笔记'
       })
     } catch (err) {
@@ -70,10 +69,20 @@ Page({
     }
   },
 
+  chooseExam() {
+    wx.showActionSheet({ itemList: ['英语四级', '英语六级'], success: res => {
+      try {
+        switchExam(res.tapIndex ? 'cet6' : 'cet4')
+        this.refresh()
+      } catch (err) { wx.showToast({ title: '切换失败', icon: 'none' }) }
+    } })
+  },
+
   openEntry(e) {
     const action = e.currentTarget.dataset.action
     const tabs = { plan: 'plan', stats: 'analysis', library: 'library' }
     const fail = () => wx.showToast({ title: '页面跳转失败', icon: 'none' })
+    if (action === 'stats') require('../../utils/routes').activity = true
     if (tabs[action]) {
       const name = tabs[action]
       return wx.switchTab({ url: '/pages/' + name + '/' + name, fail })

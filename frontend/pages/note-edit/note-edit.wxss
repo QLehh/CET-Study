@@ -1,63 +1,15 @@
-/* pages/note-edit/note-edit.wxss */
-
-/* 每行显示三个分类，突出当前选项 */
-.types {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  margin: 32rpx 0 12rpx;
-}
-.type {
-  width: 31.5%;
-  margin-bottom: 16rpx;
-  padding: 18rpx 0;
-  text-align: center;
-  border-radius: 40rpx;
-  background: white;
-}
-.selected {
-  background: var(--color-primary);
-  color: white;
-}
-
-.section-options {
-  margin-top: 12rpx;
-}
-.option {
-  padding: 18rpx 0;
-  text-align: center;
-  border-radius: var(--radius-small);
-  background: var(--color-bg);
-}
-.option.selected {
-  background: var(--color-primary);
-}
-
-/* 输入框与多行正文 */
-.field {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  background: var(--color-bg);
-  border-radius: var(--radius-small);
-  padding: 18rpx;
-  height: 84rpx;
-  margin-top: 12rpx;
-  font-size: 28rpx;
-}
-.body {
-  height: 280rpx;
-  line-height: 1.6;
-}
-
-/* 错误提示与操作按钮 */
-.error {
-  color: var(--color-danger);
-  margin-top: 24rpx;
-}
-.btn-primary, .back {
-  width: 100% !important;
-  margin-top: 32rpx;
-}
-
-.page { padding-bottom: calc(40rpx + env(safe-area-inset-bottom)); }
+.types {white-space:nowrap;margin-top:18rpx;}
+.type,.option {display:inline-block;padding:13rpx 26rpx;border-radius:40rpx;border:1rpx solid #dedcd4;background:white;margin-right:12rpx;font-size:25rpx;}
+.option {padding:10rpx 20rpx;margin:0 0 0 10rpx;}
+.selected {background:#2e49cc;border-color:#2e49cc;color:white;}
+.grid {display:grid;grid-template-columns:1fr 1fr;gap:18rpx;margin-top:24rpx;}
+.field {box-sizing:border-box;display:block;background:white;border:1rpx solid #dedcd4;width:100%;margin-top:14rpx;border-radius:28rpx;padding:22rpx 26rpx;min-height:104rpx;}
+.term {font-size:38rpx;font-weight:bold;}
+.body {height:216rpx;line-height:1.65;}
+.adjust {height:350rpx;}
+.panel {padding:4rpx 26rpx;}
+.grid .panel {padding:28rpx 18rpx;}
+.line input {text-align:right;font-size:25rpx;margin-left:24rpx;}
+.suggest {margin:20rpx 0 0;color:#2e49cc;background:#edf0ff;border:1rpx solid #c8d2ff;width:100%;line-height:86rpx;}
+.hero {font-size:24rpx;}
+.hero .section-title {margin:24rpx 0 8rpx;}

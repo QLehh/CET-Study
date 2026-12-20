@@ -1,3 +1,4 @@
+const { answerOf, wordView } = require('../../utils/word')
 const store = require('../../utils/noteStore')
 const { day, dueNotes, mixQueue, nextReview, validSession, estimateMinutes } = require('../../utils/review')
 
@@ -19,10 +20,11 @@ function formatClock(value) {
 }
 
 Page({
-  data: { stage: 'list', loadError: false, error: '', count: 0, saving: false, groups: [] },
+  data: { intervals: [1,3,7,14,30], rules: false, stage: 'list', loadError: false, error: '', count: 0, saving: false, groups: [] },
 
   onLoad(options) {
     this.options = options
+    if (options.rules) this.setData({ rules: true })
     // 单卡和板块任务不覆盖首页未完成的混合复习。
     this.key = key('session') + (options.id ? '.note.' + options.id : options.section ? '.' + options.section : '')
   },
@@ -60,6 +62,14 @@ Page({
     } catch (err) {
       this.setData({ loadError: true })
     }
+  },
+
+  hideRules() { this.setData({ rules: false }) },
+  rules() { this.setData({ rules: !this.data.rules }) },
+  home() { wx.switchTab({ url: '/pages/index/index' }) },
+  activity() {
+    require('../../utils/routes').activity = true
+    wx.switchTab({ url: '/pages/analysis/analysis' })
   },
 
   nextDate() {
@@ -119,6 +129,7 @@ Page({
     if (!s.queue.length) return this.finish()
     this.persist()
     if (s.skips >= s.queue.length) {
+      this.theme(false)
       this.setData({ stage: 'paused', saving: false })
       return
     }
@@ -129,13 +140,21 @@ Page({
       id, label, date: s.practice ? '排期不变' : nextReview(note.level, id).dueDate.slice(5).replace('-', '/') + ' 复习'
     }))
     this.setData({
-      stage: 'card', current: { ...note, events: [] }, practice: s.practice,
+      stage: 'card', reference: answerOf(note), word: wordView(note), current: { ...note, events: [] }, practice: s.practice,
       position: s.results.length + 1, total: s.results.length + s.queue.length,
       typeName: type ? type.name : '笔记', prompt: prompts[note.categoryId] || '回忆笔记内容',
       token: card.operationId, answer: card.answer, revealed: card.revealed, saving: false,
       choices, clock: formatClock(seconds(card.segments))
     })
+    this.theme(true)
     this.startClock()
+  },
+
+  theme(night) {
+    if (wx.setNavigationBarColor) wx.setNavigationBarColor({
+      backgroundColor: night ? '#111b32' : '#f8f6f0', frontColor: night ? '#ffffff' : '#000000'
+    })
+    wx.setNavigationBarTitle({ title: night ? this.data.typeName + (this.data.practice ? '加练' : '复习') : '今日复习' })
   },
 
   typeAnswer(e) {
@@ -189,6 +208,7 @@ Page({
   },
 
   finish() {
+    this.theme(false)
     const { results, practice } = this.session
     this.session = null
     try { wx.removeStorageSync(this.key) } catch (err) {

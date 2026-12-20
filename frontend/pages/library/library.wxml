@@ -7,7 +7,7 @@
   <block wx:else>
     <!-- 页面标题 -->
     <view class="header">
-      <view class="title">知识库</view>
+      <view class="title">{{keyword?'搜索笔记':'知识库'}}</view>
       <view class="subtitle">
         KNOWLEDGE LIBRARY · {{exam === 'cet4' ? '四级' : '六级'}} · {{notes.length}} 条
       </view>
@@ -33,7 +33,7 @@
     </view>
 
     <!-- 横向分类列表 -->
-    <scroll-view class="category-scroll" scroll-x scroll-into-view="type-{{activeCategory}}">
+    <scroll-view wx:if="{{total}}" class="category-scroll" scroll-x scroll-into-view="type-{{activeCategory}}">
       <view class="category-list">
         <view
           wx:for="{{categories}}"
@@ -49,7 +49,7 @@
     </scroll-view>
 
     <!-- 筛选只影响下方列表，统计条始终展示当前考试的全库数据 -->
-    <view class="stats" bindtap="openStats" aria-label="查看学情">
+    <view wx:if="{{total}}" class="stats" bindtap="openStats" aria-label="查看学情">
       <view class="stat-item">
         <view class="stat-value">{{total}}</view>
         <view class="stat-label">全部知识</view>
@@ -71,15 +71,16 @@
       <text class="note-arrow">›</text>
     </view>
 
-    <view class="section-header">
+    <view class="section-header" wx:if="{{total}}">
       <picker range="{{sortNames}}" value="{{sortIndex}}" bindchange="onSort">
         <view class="section-title">{{sortNames[sortIndex]}} ﹀</view>
       </picker>
       <view class="row gap">
         <text class="section-action">{{matches}} 条</text>
-        <view class="category-item {{dueOnly ? 'active' : ''}}" bindtap="toggleDue">只看待复习</view>
+        <view class="category-item {{filtered ? 'active' : ''}}" bindtap="filters">筛选 ☷</view>
       </view>
     </view>
+    <view wx:if="{{filtered}}" class="between notice">{{reasonFilter?reasonFilter.name+' · ':''}}已筛选 {{matches}} 条<text class="link" bindtap="resetFilters">清空筛选</text></view>
     <!-- 渲染筛选后的笔记 -->
     <view class="note-list">
 
@@ -89,10 +90,10 @@
             data-id="{{item.id}}"
             bindtap="openNote"
       >
-        <view class="type-tag {{item.categoryId}}">{{item.typeName}}</view>
+        <image class="glyph" src="/art/{{item.categoryId}}.png" aria-label="{{item.typeName}}"/>
         <view class="note-content">
           <view class="note-title">
-            {{item.title}}
+            {{item.favorite?'★ ':''}}{{item.title}}
           </view>
 
           <view class="note-summary">
@@ -130,7 +131,7 @@
         <button bindtap="resetFilters">清空筛选</button>
       </block>
       <block wx:else>
-        <view>还没有学习笔记</view>
+        <image class="empty-art" src="/art/empty.png"/><view class="section-title">还没有学习笔记</view>
         <view class="subtitle">记下第一条要练的内容，明天回来复习。</view>
         <button bindtap="openAdd">手动记一条</button>
       </block>
@@ -140,3 +141,21 @@
     </view>
   </block>
 </view>
+<page-container show="{{filtering}}" round bind:leave="hideFilters">
+  <view class="drawer">
+    <view class="drawer-handle"></view>
+    <view class="between section-title">筛选笔记<text class="link" bindtap="resetFilters">重置</text></view>
+    <scroll-view class="drawer-body" scroll-y>
+      <view class="tags">
+        <text class="category-item {{dueOnly?'active':''}}" bindtap="toggleDue">待复习</text>
+        <text class="category-item {{favorites?'active':''}}" data-field="favorites" bindtap="toggleFilter">收藏</text>
+        <text class="link" bindtap="review">去复习　›</text>
+      </view>
+      <view class="section strong">等级</view>
+      <view class="tags"><text wx:for="{{levelOptions}}" wx:key="value" class="category-item {{item.active?'active':''}}" bindtap="toggleFilter" data-field="selectedLevels" data-value="{{item.value}}">L{{item.value}}</text></view>
+      <view class="section strong">来源</view>
+      <view class="tags"><text wx:for="{{sourceTags}}" wx:key="value" class="category-item {{item.active?'active':''}}" bindtap="toggleFilter" data-field="sources" data-value="{{item.value}}">{{item.value}}</text></view>
+    </scroll-view>
+    <button class="cta" bindtap="hideFilters">查看 {{matches}} 条笔记</button>
+  </view>
+</page-container>

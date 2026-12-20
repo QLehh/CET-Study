@@ -1,3 +1,4 @@
+const routes = require('../../utils/routes')
 const { getNotes, getEvents } = require('../../utils/noteStore')
 const { getTasks } = require('../../utils/focus')
 const { getProfile, sum, subjects, limits } = require('../../utils/profile')
@@ -26,7 +27,7 @@ function gap(score, target) {
 
 // 档案已按考试日期倒序排好，先取最近五场再反转，横轴从旧到新。
 function trend({ mocks, target }) {
-  return mocks.slice(0, 5).map((mock, i) => {
+  const points = mocks.slice(0, 5).map((mock, i) => {
     const previous = mocks[i + 1]
     const total = sum(mock.scores)
     return {
@@ -39,6 +40,14 @@ function trend({ mocks, target }) {
       }))
     }
   }).reverse()
+  const low = Math.min(...points.map(p => p.total))
+  const span = Math.max(1, ...points.map(p => p.total - low))
+  for (const point of points) point.y = 24 + Math.round((point.total - low) * 110 / span)
+  return points.map((point, i) => {
+    const next = points[i+1]
+    const slope = next ? (point.y - next.y) / (624 / points.length) : 0
+    return { ...point, angle: Math.atan(slope) * 180 / Math.PI }
+  })
 }
 
 // 完整分组保留在页面实例里，只把当前页的标题和 ID 传给视图。
@@ -54,6 +63,13 @@ Page({
   },
 
   onShow() {
+    if (routes.score) {
+      routes.score = false
+      this.setData({ tab: 'score' })
+    } else if (routes.activity) {
+      routes.activity = false
+      this.setData({ tab: 'activity' })
+    }
     this.reload()
   },
 
@@ -103,6 +119,13 @@ Page({
       duration: duration(elapsed, ' 分钟'), breakdown: sectionTimes.map(ms => duration(ms, ' 分'))
     }
     this.setData({ selected, daily: paginate(notes, page) })
+  },
+
+  openReason(e) {
+    const reason = this.reasons.find(r => r.name === e.currentTarget.dataset.name)
+    if (!reason) return
+    routes.filter = { name: reason.name, ids: reason.notes.map(n => n.id) }
+    wx.switchTab({ url: '/pages/library/library' })
   },
 
   chooseReason(e) {

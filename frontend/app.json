@@ -13,30 +13,38 @@
   "window": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "拾页英语",
-    "navigationBarBackgroundColor": "#faf9f4",
-    "backgroundColor": "#faf9f4"
+    "navigationBarBackgroundColor": "#f8f6f0",
+    "backgroundColor": "#f8f6f0"
   },
   "tabBar": {
     "color": "#64748b",
-    "selectedColor": "#3049a5",
-    "backgroundColor": "#faf9f4",
+    "selectedColor": "#2e49cc",
+    "backgroundColor": "#fffefa",
     "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "今日"
+        "text": "今日",
+        "iconPath": "art/tab00.png",
+        "selectedIconPath": "art/tab01.png"
       },
       {
         "pagePath": "pages/library/library",
-        "text": "知识库"
+        "text": "知识库",
+        "iconPath": "art/tab10.png",
+        "selectedIconPath": "art/tab11.png"
       },
       {
         "pagePath": "pages/plan/plan",
-        "text": "计划"
+        "text": "计划",
+        "iconPath": "art/tab20.png",
+        "selectedIconPath": "art/tab21.png"
       },
       {
         "pagePath": "pages/analysis/analysis",
-        "text": "学情"
+        "text": "学情",
+        "iconPath": "art/tab30.png",
+        "selectedIconPath": "art/tab31.png"
       }
     ]
   },

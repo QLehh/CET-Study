@@ -1,3 +1,4 @@
+const { planProgress } = require('../../utils/plan')
 const { getTasks, saveTask, elapsed } = require('../../utils/focus')
 const { day } = require('../../utils/review')
 
@@ -32,6 +33,15 @@ Page({
     try {
       const { section, minutes } = this.options
       const date = day()
+      const { saved, tasks } = planProgress(date)
+      if (saved) {
+        const list = saved.sections.filter(row => row.practiceMinutes)
+        const current = list.find(row => row.id === section)
+        const next = list.find(row => row.id !== section && !tasks.some(t => t.section === row.id && t.done))
+        if (current) this.setData({ ai: saved.source === 'ai', instruction: current.exercise || '',
+          position: list.indexOf(current) + 1, count: list.length, budget: saved.minutes,
+          next: next ? drills[next.id][0] + ' · ' + next.practiceMinutes + ' 分钟' : '' })
+      }
       this.task = getTasks().find(t => t.date === date && t.section === section) || {
         date, section, minutes: Number(minutes), done: false, segments: [], targetMs: minutes * MINUTE
       }

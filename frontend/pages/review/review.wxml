@@ -6,7 +6,7 @@
 
   <block wx:elif="{{stage === 'list'}}">
     <view class="card overview">
-      <view>今日到期</view>
+      <view class="between">今日到期<text bindtap="rules">分级规则　›</text></view>
       <view><text class="number">{{count}}</text> 条　<text wx:if="{{count}}">预计 {{minutes}} 分钟</text></view>
       <view class="hint" wx:if="{{count}}">优先复习逾期和容易忘记的笔记</view>
       <view class="hint" wx:elif="{{nextDate}}">下次复习在 {{nextDate}}</view>
@@ -21,7 +21,7 @@
       </view>
       <view class="card sheet">
         <button wx:for="{{groups}}" wx:key="id" class="entry between" data-id="{{item.id}}" bindtap="start">
-          <view class="row gap"><view class="dot {{item.id}}"></view>{{item.name}}</view>
+          <view class="row gap"><image class="glyph" src="/art/{{item.id}}.png"/>{{item.name}}</view>
           <text>{{item.count}} 条　›</text>
         </button>
       </view>
@@ -42,21 +42,28 @@
     <view class="card paper">
       <text class="tag">{{typeName}}</text>
       <view class="page-title section">{{current.title}}</view>
-      <view class="question">{{prompt}}</view>
+      <view wx:if="{{current.context}}" class="english prose section">{{word.parts[0]}}<text class="marked">{{word.parts[1]}}</text>{{word.parts[2]}}</view>
+      <view wx:if="{{!revealed}}" class="question">{{prompt}}</view>
       <!-- 核对前不渲染正文、来源和错因，避免把答案带到题面。 -->
       <textarea wx:if="{{!revealed}}" class="draft" value="{{answer}}" bindinput="typeAnswer"
         cursor-spacing="24" maxlength="-1" placeholder="写下你的回答，也可以直接口述" />
       <block wx:else>
         <view class="response" wx:if="{{answer}}">我的回答　{{answer}}</view>
         <view class="subtitle section">参考答案 · L{{current.level}}</view>
-        <view class="reference">{{current.summary}}</view>
+        <block wx:if="{{word.lines}}">
+          <view class="section-title line">{{word.lines[0]}}　<text class="badge">{{current.context?'本句含义':'常用释义'}}</text></view>
+          <view class="subtitle section">同义例句</view>
+          <view class="english prose">{{word.lines[1]}}</view>
+          <view class="subtitle prose">{{word.lines[2]}}</view>
+        </block>
+        <view wx:else class="reference">{{reference}}</view>
         <view wx:if="{{current.reason}}" class="question">错因　{{current.reason}}</view>
         <view wx:if="{{current.source}}" class="subtitle">来源　{{current.source}}</view>
         <button class="plain link" bindtap="detail" disabled="{{saving}}">查看原笔记　›</button>
       </block>
     </view>
     <view class="error" wx:if="{{error}}">{{error}}</view>
-    <view class="hint section" wx:if="{{practice}}">本次为加练，等级和下次复习日期保持不变。</view>
+    <view class="hint section" wx:if="{{practice}}">加练不改排期 · {{current.status}}</view>
     <button wx:if="{{!revealed}}" class="resume section" bindtap="reveal">核对答案</button>
     <block wx:else>
       <view class="between section">
@@ -87,7 +94,7 @@
 
   <block wx:elif="{{stage === 'summary'}}">
     <view class="centered section">
-      <view class="stamp center">✓</view>
+      <image class="done" src="/art/done.png"/>
       <view class="page-title section">本轮{{practice ? '加练' : '复习'}}完成 {{done}} 条</view>
       <view class="subtitle">实际用时 {{clock}}<text wx:if="{{practice}}"> · 正式排期不变</text></view>
     </view>
@@ -118,6 +125,19 @@
       </view>
     </block>
     <button wx:if="{{remaining}}" class="btn-primary section" bindtap="showList">继续剩余 {{remaining}} 条</button>
+    <button class="btn-primary section" wx:if="{{!practice}}" bindtap="home">回到今日</button>
+    <button class="plain link" bindtap="activity">查看学习足迹</button>
     <button class="section {{remaining ? 'plain link' : 'btn-primary'}}" bindtap="back">返回上页</button>
   </block>
 </view>
+<page-container show="{{rules}}" round bind:leave="hideRules">
+  <view class="drawer">
+    <view class="drawer-handle"></view>
+    <view class="page-title">下次什么时候复习？</view>
+    <view class="panel section"><view class="between line" wx:for="{{intervals}}" wx:key="*this">
+      <text class="badge">L{{index+1}}</text><view class="interval" style="width:{{item+5}}%"></view>{{item}} 天
+    </view></view>
+    <view class="notice section">忘了回到 L1，有点模糊保留当前等级，记得升一级。最高 L5。加练不会改变正式排期。</view>
+    <button class="cta section" bindtap="hideRules">查看今天的复习</button>
+  </view>
+</page-container>

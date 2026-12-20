@@ -1,86 +1,40 @@
-<view class="page">
-
-  <!-- 读取失败可重试，读取成功后再判断记录是否存在 -->
-  <view wx:if="{{loadError}}" class="empty-state">
-    <view>读取笔记失败</view>
-    <button bindtap="reloadNote">重新读取</button>
-  </view>
-  <view wx:elif="{{note}}">
-
-    <!-- 笔记基本信息 -->
-    <view class="detail-card">
-
-      <view class="category">
-        {{categoryName}} · {{sectionName}} · L{{note.level}}
-      </view>
-
-      <view class="title">
-        {{note.title}}
-      </view>
-
-      <view class="source">
-        来源：{{note.source}}
-      </view>
-
+<view class="page with-dock">
+  <view wx:if="{{loadError}}" class="panel">读取笔记失败<button bindtap="reloadNote">重新读取</button></view>
+  <block wx:elif="{{note}}">
+    <view class="row gap"><image class="glyph" src="/art/{{note.categoryId}}.png"/><text class="equal strong">{{categoryName}} · {{sectionName}}</text>
+      <text class="link" bindtap="favorite">{{note.favorite?'★ 已收藏':'☆ 收藏'}}</text><text class="danger" bindtap="deleteNote">删除</text></view>
+    <view class="page-title section prose">{{note.title}}</view>
+    <view class="subtitle prose">{{note.source}}</view>
+    <view class="panel section" wx:if="{{note.context}}">
+      <view class="strong">原文语境</view><view class="english prose">{{word.parts[0]}}<text class="marked">{{word.parts[1]}}</text>{{word.parts[2]}}</view>
     </view>
-
-    <!-- 笔记内容 -->
-    <view class="detail-card">
-
-      <view class="section-title">
-        笔记内容
+    <block wx:if="{{word.lines}}">
+      <view class="panel section row gap"><text class="badge">{{note.context?'句中义':'常用释义'}}</text><view class="equal strong prose">{{word.lines[0]}}</view></view>
+      <view class="panel section">
+        <view class="between strong">同义例句<text class="mini">✧ AI 辅助补全</text></view>
+        <view class="english prose">{{word.lines[1]}}</view>
+        <view class="subtitle prose">{{word.lines[2]}}</view>
       </view>
-
-      <!-- pre-wrap 会保留模板空白，正文绑定紧贴标签 -->
-      <view class="summary">{{note.summary}}</view>
-      <view wx:if="{{note.reason}}" class="source">主错因：{{note.reason}}</view>
-
-    </view>
-
-    <!-- 复习状态 -->
-    <view class="detail-card">
-
-      <view class="section-title">
-        复习状态
+    </block>
+    <view class="panel section" wx:else>
+      <view class="between strong">{{note.categoryId==='vocabulary'?'释义与例句':'笔记内容'}}
+        <text class="badge" wx:if="{{note.assisted}}">✧ AI 辅助补全</text>
       </view>
-
-      <view class="between">
-        <view class="status">{{note.status}}</view>
-        <button class="toggle" bindtap="toggleReview">{{note.reviewEnabled ? '暂停复习' : '恢复复习'}}</button>
+      <view class="prose section">{{answer}}</view>
+    </view>
+    <view wx:if="{{note.reason}}" class="reason section prose">主错因　{{note.reason}}</view>
+    <view class="notice section">
+      <view class="between strong" bindtap="rules">分级复习 · L{{note.level}}<text>{{note.status}}　›</text></view>
+      <view wx:if="{{!due}}">现在可以提前加练，不会改变正式复习日期。</view>
+      <view class="between line">复习 {{note.reviewCount}} 次 · 遗忘 {{note.forgotCount}} 次
+        <text class="link" bindtap="toggleReview">{{note.reviewEnabled?'暂停复习':'恢复复习'}}</text>
       </view>
-
-      <view class="level">
-        正式复习 {{note.reviewCount}} 次 · 忘了 {{note.forgotCount}} 次
-      </view>
-
-      <block wx:if="{{!fromReview}}">
-        <button class="btn-primary review" bindtap="reviewNote">复习这一条</button>
-        <view class="subtitle" wx:if="{{!due}}">{{note.reviewEnabled ? '提前加练' : '暂停期间加练'}}，不会改变等级和下次日期</view>
-      </block>
-
     </view>
-
-    <view class="row gap">
-      <button class="equal btn-primary" bindtap="editNote">编辑笔记</button>
-      <button class="equal remove" bindtap="deleteNote">删除</button>
+    <view class="dock row gap">
+      <button class="minor" bindtap="editNote">✎　编辑</button>
+      <button class="cta equal" wx:if="{{!fromReview}}" bindtap="reviewNote">{{due?'复习这一条':'加练这一条'}}</button>
+      <button class="cta equal" wx:else bindtap="goBack">返回复习</button>
     </view>
-  </view>
-
-  <!-- 没找到笔记时显示 -->
-  <view wx:else class="empty-state">
-
-    <view class="empty-title">
-      未找到这条笔记
-    </view>
-
-    <view class="empty-desc">
-      笔记可能不存在或已经被删除
-    </view>
-
-    <button bindtap="goBack">
-      返回知识库
-    </button>
-
-  </view>
-
+  </block>
+  <view wx:else class="panel">笔记不存在<button bindtap="goBack">返回</button></view>
 </view>

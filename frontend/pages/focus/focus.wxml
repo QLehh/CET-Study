@@ -6,10 +6,10 @@
   </view>
   <block wx:else>
     <view class="between">
-      <text class="tag">{{drill[0]}} · 新练习</text>
-      <text class="hint">{{date}} · 计划 {{minutes}} 分钟</text>
+      <text class="tag">新练习 {{position ? position + ' / ' + count : ''}}</text>
+      <text class="hint">今日 {{budget||minutes}} 分钟　›</text>
     </view>
-    <view class="page-title section">{{drill[1]}}</view>
+    <view class="page-title section">{{drill[1]}}</view><view class="hint">{{drill[0]}}　·　计划用时 {{minutes}} 分钟</view>
     <view class="dial center" style="background-image: conic-gradient(#ffe394 {{percent}}%, #394765 0)">
       <view class="face center column">
         <text class="number">{{finished ? studied : remaining}}</text>
@@ -17,8 +17,8 @@
       </view>
     </view>
     <view class="card guide">
-      <view class="emphasis">这次怎么练</view>
-      <view>{{drill[2]}}</view>
+      <view class="emphasis">{{ai?'✧ AI 练习建议':'练习建议'}}</view>
+      <view>{{instruction||drill[2]}}</view>
       <button wx:if="{{!finished}}" class="record" bindtap="note" disabled="{{!!error}}">＋ 记一条笔记　›</button>
     </view>
     <view wx:if="{{error}}" class="section">

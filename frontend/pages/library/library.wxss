@@ -1,7 +1,7 @@
 /* ===== 1. 页面整体 ===== */
 
 page {
-  background: #f6f5ef;
+  background: #f8f6f0;
   color: #172137;
 }
 
@@ -79,7 +79,7 @@ page {
   justify-content: center;
   align-items: center;
 
-  background: #3049bb;
+  background: #2e49cc;
   color: white;
   border-radius: 40rpx;
   font-size: 28rpx;
@@ -108,7 +108,7 @@ page {
 
 /* 当前选中的分类 */
 .category-item.active {
-  background: #3049bb;
+  background: #2e49cc;
   color: white;
 }
 
@@ -230,26 +230,6 @@ page {
   line-height: 2;
 }
 
-.type-tag {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  width: 74rpx;
-  min-height: 82rpx;
-  padding: 8rpx;
-  border-radius: 18rpx;
-  font-size: 22rpx;
-  font-weight: bold;
-}
-.mistake { background: #fce7ed; color: #ab3056; }
-.vocabulary { background: #ddf4ed; color: #14735d; }
-.listening { background: #e0effd; color: #246b9e; }
-.writing { background: #ece7fc; color: #6747a1; }
-.translation { background: #ffecdb; color: #a45219; }
-.reading { background: #fff2ca; color: #805700; }
-
 .source {
   min-width: 0;
   overflow: hidden;
@@ -312,3 +292,24 @@ page {
   z-index: 2;
 }
 .undo text { color: var(--color-accent); }
+.page {padding:16rpx 38rpx;}
+.search-box,.add-btn {border-radius:24rpx;box-shadow:0 4rpx 12rpx #1a235412;}
+.category-item,.note-card,.search-box {border:1rpx solid #e4e1d9;}
+.category-item {padding:10rpx 20rpx;font-size:22rpx;max-width:100%;word-break:break-all;}
+.note-card {box-shadow:0 4rpx 12rpx #1a23540c;border-radius:24rpx;padding:15rpx 18rpx;margin-bottom:12rpx;}
+.note-title {font-size:26rpx;}
+.note-summary,.note-meta {margin-top:3rpx;font-size:22rpx;}
+.note-meta {font-size:20rpx;}
+.stats {padding:14rpx 10rpx;margin-bottom:20rpx;}
+.stat-label {margin-top:0;}
+.tags {display:flex;gap:12rpx;flex-wrap:wrap;margin:16rpx 0;align-items:center;}
+.empty-art {width:440rpx;height:284rpx;}
+.notice {margin-bottom:16rpx;}
+.bar {width:6rpx;}
+.bar:nth-child(1) {height:10rpx;}
+.bar:nth-child(2) {height:15rpx;}
+.bar:nth-child(3) {height:20rpx;}
+.bar:nth-child(4) {height:25rpx;}
+.bar:nth-child(5) {height:30rpx;}
+.meter {align-items:flex-end;justify-content:flex-end;}
+.filled {background:#e4a421;}

@@ -1,237 +1,28 @@
-/* 1. 页面整体布局 */
-
-.today-page {
-  padding: 24rpx 28rpx;
-  color: var(--color-dark, #151d35);
-}
-
-.today-between {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.today-title {
-  font-size: 42rpx;
-  font-weight: bold;
-}
-
-.today-section-title {
-  font-size: 32rpx;
-  font-weight: bold;
-}
-
-.today-bold {
-  font-weight: bold;
-}
-
-.today-muted {
-  font-size: 24rpx;
-  color: #777d8c;
-}
-
-.today-link {
-  font-size: 24rpx;
-  color: var(--color-primary, #3349bc);
-}
-
-
-/* 2. 备考信息 */
-
-.today-header {
-  display: flex;
-  flex-direction: column;
-  gap: 12rpx;
-  margin-bottom: 24rpx;
-}
-
-.date-row {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-  font-size: 22rpx;
-  color: #777d8c;
-}
-
-.countdown {
-  padding: 4rpx 10rpx;
-  border-radius: 8rpx;
-  background: #e9edff;
-  color: var(--color-primary, #3349bc);
-}
-
-.header-actions {
-  display: flex;
-  gap: 16rpx;
-  font-size: 24rpx;
-}
-
-
-/* 3. 学习任务卡片 */
-
-.study-cards {
-  display: flex;
-  gap: 20rpx;
-}
-
-.study-card {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14rpx;
-  padding: 24rpx;
-  border-radius: 28rpx;
-}
-
-.review-card {
-  background: var(--color-primary, #3349bc);
-  color: #ffffff;
-}
-
-.practice-card {
-  background: var(--color-accent, #ffe394);
-  color: #151d35;
-}
-
-.study-label {
-  font-size: 28rpx;
-  font-weight: bold;
-}
-
-.study-number {
-  font-size: 60rpx;
-  font-weight: bold;
-}
-
-.study-desc {
-  font-size: 22rpx;
-  opacity: 0.8;
-}
-
-.study-btn {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14rpx 20rpx;
-  border-radius: 14rpx;
-  font-size: 26rpx;
-  font-weight: bold;
-  margin-top: auto;
-}
-
-.review-btn {
-  background: #ffffff;
-  color: var(--color-primary, #3349bc);
-}
-
-.practice-btn {
-  background: #151d35;
-  color: #ffffff;
-}
-
-
-/* 4. 快速录入 */
-
-.capture-section {
-  margin-top: 28rpx;
-}
-
-.photo-card {
-  display: flex;
-  align-items: center;
-  gap: 18rpx;
-  background: #ffffff;
-  border-radius: 24rpx;
-  padding: 24rpx;
-  margin-top: 16rpx;
-}
-
-.capture-icon {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 76rpx;
-  height: 76rpx;
-  flex-shrink: 0;
-  border-radius: 18rpx;
-  background: #e9edff;
-  color: var(--color-primary, #3349bc);
-}
-
-.photo-content {
-  flex: 1;
-  min-width: 0;
-  font-size: 28rpx;
-}
-
-.capture-actions {
-  display: flex;
-  gap: 16rpx;
-  margin-top: 16rpx;
-}
-
-.capture-item {
-  flex: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #ffffff;
-  border-radius: 18rpx;
-  padding: 20rpx;
-  font-size: 26rpx;
-}
-
-
-/* 5. 学习计划 */
-
-.plan-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14rpx;
-  background: #ffffff;
-  border-radius: 24rpx;
-  margin-top: 24rpx;
-  padding: 24rpx;
-}
-
-.time-bar {
-  display: flex;
-  gap: 6rpx;
-  height: 10rpx;
-  margin-top: 8rpx;
-}
-
-.practice-bar {
-  background: var(--color-primary, #3349bc);
-  border-radius: 10rpx;
-}
-
-.review-bar {
-  background: #efce68;
-  border-radius: 10rpx;
-}
-
-.review-time {
-  font-size: 24rpx;
-  color: #98772c;
-}
-
-
-/* 6. 连续学习记录 */
-
-.study-streak {
-  padding: 24rpx 0;
-}
-.header-actions text, .today-header .today-link {
-  padding: 16rpx 4rpx;
-  color: var(--color-primary);
-}
-.study-desc { line-height: 1.6; }
-.today-page { padding-bottom: calc(30rpx + env(safe-area-inset-bottom)); }
-@media (max-width: 340px) {
-  .study-card { padding: 20rpx; }
-  .study-btn { padding: 16rpx 12rpx; }
-  .today-title { font-size: 36rpx; }
-  .capture-item { padding: 18rpx 12rpx; }
-}
+.page {padding-top:14rpx;}
+.intro {margin:20rpx 0 4rpx;}
+.task {border-radius:32rpx;padding:24rpx;font-size:26rpx;box-shadow:0 9rpx 20rpx #171d3914;}
+.blue {color:white;background:radial-gradient(circle at 100% 0,transparent 54%,#ffffff22 54.5%,transparent 55%),#2e49cc;}
+.gold {background:radial-gradient(circle at 80% 0,transparent 45%,#59430918 45.5%,transparent 46%),#fbe9b1;}
+.task image {width:42rpx;height:42rpx;}
+.count {margin:8rpx 0;}
+.number {font-size:78rpx;}
+.caption {font-size:21rpx;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.go {background:white;color:#2e49cc;border-radius:22rpx;margin-top:22rpx;padding:17rpx 22rpx;font-weight:600;}
+.gold .go {background:#181f39;color:white;}
+.add {margin:16rpx 0;padding:21rpx;border-radius:28rpx;}
+.letters {width:86rpx;height:86rpx;border-radius:24rpx;background:#edf0ff;color:#2e49cc;font: bold 38rpx Georgia;}
+.plus {width:62rpx;height:62rpx;border-radius:50%;background:#2e49cc;color:white;font-size:38rpx;}
+.add .mini {margin-top:6rpx;}
+.shortcuts .panel {padding:22rpx 26rpx;border-radius:23rpx;font-size:25rpx;font-weight:600;}
+.shortcuts .link {font-size:32rpx;line-height:1;}
+.agenda {margin:24rpx 0 16rpx;font-size:27rpx;}
+.total {color:#181f39;margin:12rpx 0;}
+.bars {gap:5rpx;margin-bottom:18rpx;}
+.bar {border-radius:10rpx;height:13rpx;}
+.b0 {background:#2e49cc;}
+.b1 {background:#31ae92;}
+.b2 {background:#a18be8;}
+.tone0,.tone1,.tone2 {font-size:22rpx;font-weight:600;color:#2e49cc;}
+.tone1 {color:#187e69;}
+.tone2 {color:#7555bd;}
+.foot {padding:4rpx;font-size:23rpx;}

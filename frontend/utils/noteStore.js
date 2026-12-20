@@ -28,7 +28,8 @@ function prepareNote(note) {
     section = note.section
   }
   const reason = ['mistake', 'listening'].includes(type) ? (note.reason || '') : ''
-  return normalize({ ...note, section, reason })
+  const context = type === 'vocabulary' ? note.context || '' : ''
+  return normalize({ ...note, section, reason, context })
 }
 
 // 读取本地笔记并校验记录格式
@@ -108,6 +109,7 @@ function updateNote(id, fields) {
     reason = original.reason, reviewEnabled = original.reviewEnabled } = fields
   // 只覆盖允许编辑的字段，保留原 ID、创建时间以及全部复习进度。
   const note = prepareNote({ ...original, categoryId, title, summary, source,
+    context: fields.context || '', assisted: !!fields.assisted,
     section, reason, reviewEnabled, updatedAt: Date.now() })
   enableFirstReview(note)
   notes[index] = note
@@ -146,6 +148,13 @@ function enableFirstReview(note) {
     note.pendingFirstReview = false
     note.dueDate = addDays(day(), 1)
   }
+}
+
+function toggleFavorite(id) {
+  const notes = getNotes()
+  const note = notes[locate(notes, id)]
+  note.favorite = !note.favorite
+  saveNotes(notes)
 }
 
 function setReviewEnabled(id, enabled) {
@@ -190,5 +199,5 @@ function submitReview(input, today = day()) {
 
 module.exports = {
   categories, sections, getNotes, addNote, updateNote, deleteNote, undoRemaining, restoreNote,
-  getEvents, submitReview, setReviewEnabled
+  getEvents, submitReview, setReviewEnabled, toggleFavorite
 }

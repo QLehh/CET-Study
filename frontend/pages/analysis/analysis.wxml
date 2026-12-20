@@ -27,7 +27,7 @@
     <block wx:if="{{tab === 'activity'}}">
       <view class="card row overview">
         <view class="equal"><view class="section-title">{{stats.days}} 天</view><view class="subtitle">累计学习</view></view>
-        <view class="equal"><view class="section-title">{{stats.todayMinutes}} 分</view><view class="subtitle">今日时长</view></view>
+        <view class="equal"><view class="section-title">{{stats.totalMinutes}} 分</view><view class="subtitle">有效时长</view></view>
         <view class="equal"><view class="section-title">{{stats.streak}} 天</view><view class="subtitle">连续打卡</view></view>
       </view>
       <view class="card">
@@ -72,9 +72,9 @@
         <view class="between"><text class="section-title">高频错因</text><text class="subtitle">近 14 天</text></view>
         <view class="subtitle empty" wx:if="{{!causes.rows.length}}">记录错题或听力笔记时填写主错因，之后可以在这里回查。</view>
         <block wx:for="{{causes.rows}}" wx:key="name">
-          <view class="between gap line" data-name="{{item.name}}" bindtap="chooseReason">
+          <view class="between gap line" data-name="{{item.name}}" bindtap="openReason">
             <text class="dot"></text><text class="equal">{{item.name}}</text>
-            <text class="link">{{item.count}} 条　{{reason === item.name ? '收起' : '展开'}}</text>
+            <text class="link" catchtap="chooseReason" data-name="{{item.name}}">{{item.count}} 条　{{reason === item.name ? '收起' : '展开'}}</text>
           </view>
           <view wx:if="{{item.name === reason}}" class="matches">
             <template is="notes" data="{{data: matches, list: 'matches'}}" />
@@ -100,12 +100,14 @@
           <view class="row chart">
             <view wx:for="{{mocks}}" wx:key="id" class="equal column point {{mock.id === item.id ? 'chosen' : ''}}"
               bindtap="selectMock" data-index="{{index}}">
-              <text>{{item.total}}</text>
-              <view class="bar" style="height: {{item.height}}rpx"></view>
+              <view class="node" style="bottom:{{item.y}}rpx">
+                <view class="segment" wx:if="{{index + 1 < mocks.length}}" style="transform:skewY({{item.angle}}deg)"></view>
+                <text class="point-value">{{item.total}}</text>
+              </view>
               <text>{{item.label}}</text>
             </view>
           </view>
-          <view class="subtitle">最近 {{mocks.length}} 次 · 点选柱形查看该次分项</view>
+          <view class="between subtitle">点选分数查看分项<text class="link" data-tab="history" bindtap="profile">最近 {{mocks.length}} 次　›</text></view>
         </block>
         <view wx:else class="subtitle empty">保存一次模考后，这里会显示总分趋势和分项表现。</view>
       </view>
@@ -114,7 +116,7 @@
         <view class="section-title">{{mock.name}}</view>
         <view class="part" wx:for="{{mock.parts}}" wx:key="name">
           <view class="between gap">
-            <text class="bold">{{item.name}}　{{item.score}}</text>
+            <view class="row gap"><image class="small-icon" src="/art/{{index===0?'listening':index===1?'read':'writing'}}.png"/><text class="bold">{{item.name}}　{{item.score}}</text></view>
             <text class="subtitle">{{item.change}}　{{item.gap}}</text>
           </view>
           <view class="track"><view class="fill part-{{index}}" style="width: {{item.width}}%"></view></view>

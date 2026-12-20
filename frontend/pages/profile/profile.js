@@ -1,6 +1,6 @@
 const { exam, switchExam } = require('../../utils/exam')
 const { day } = require('../../utils/review')
-const { planProgress } = require('../../utils/plan')
+const { planProgress, scorePreview, applyScore } = require('../../utils/plan')
 const { getTasks } = require('../../utils/focus')
 const { calculate } = require('../../utils/stats')
 const { getNotes, getEvents } = require('../../utils/noteStore')
@@ -31,6 +31,7 @@ Page({
   },
 
   onLoad(options) {
+    if (options.tab === 'history') this.setData({ tab: 'score', history: true })
     if (tabs[options.tab]) this.setData({ tab: options.tab })
     this.reload()
   },
@@ -48,6 +49,7 @@ Page({
       const targetTotal = checkScores(goal).total
       const today = day()
       this.setData({
+        canAdjust: !planProgress().locked, syncPlan: false,
         profile, mocks, today, exam: exam(), noteCount: stats.total, studyDays: stats.days, streak: stats.streak,
         targetTotal, goal, goalTotal: targetTotal,
         minutes: profile.nextMinutes || profile.minutes, date: profile.examDate,
@@ -60,7 +62,7 @@ Page({
   },
 
   chooseTab(e) {
-    this.setData({ tab: e.currentTarget.dataset.id, error: '' })
+    this.setData({ tab: e.currentTarget.dataset.id, history: false, error: '' })
   },
 
   chooseExam(e) {
@@ -77,8 +79,11 @@ Page({
       confirmText: '确认切换', success: res => { if (res.confirm) change() } })
   },
 
+  history() { this.setData({ history: !this.data.history }) },
+
   go(e) {
     const id = e.currentTarget.dataset.id
+    if (id === 'analysis') require('../../utils/routes').activity = true
     wx.switchTab({ url: '/pages/' + id + '/' + id })
   },
 
@@ -151,6 +156,7 @@ Page({
       }
       wx.showToast({ title: '已保存到本机', icon: 'none' })
       if (plan) wx.switchTab({ url: '/pages/plan/plan' })
+      return true
     } catch (err) {
       this.setData({ profile: null, busy: false, error: '已保存，列表刷新失败，请重新读取' })
     }
@@ -194,9 +200,33 @@ Page({
       mockDate: item ? item.date : day(), score: item ? item.scores.map(String) : empty(),
       scoreTotal: item ? item.total : null, scoreErrors: [], comparison: '', error: '' })
     if (item) {
+      this.setData({ history: false })
       this.updateScores(this.data.score)
       wx.pageScrollTo({ scrollTop: 0 })
     }
+  },
+
+  syncChange(e) { this.setData({ syncPlan: e.detail.value }) },
+
+  afterScore() {
+    const showAnalysis = () => {
+      require('../../utils/routes').score = true
+      wx.switchTab({ url: '/pages/analysis/analysis' })
+    }
+    const finish = replace => {
+      try { applyScore(preview, replace) }
+      catch (err) { wx.showToast({ title: '成绩已保存，计划未更新', icon: 'none' }) }
+      this.setData({ busy: false })
+      showAnalysis()
+    }
+    let preview
+    try { preview = scorePreview() }
+    catch (err) { return showAnalysis() }
+    if (!preview || !this.data.syncPlan) return finish(false)
+    this.setData({ busy: true })
+    wx.showModal({ title: '同步调整今日计划？', content: preview.changes,
+      confirmText: '调整计划', cancelText: '只存成绩',
+      success: res => finish(res.confirm), fail: () => finish(false) })
   },
 
   submitScore() {
@@ -204,7 +234,9 @@ Page({
     const { mockId, mockDate, name, score, mocks } = this.data
     const { scores } = checkScores(score)
     if (!scores) return this.updateScores(score, true)
-    const save = id => this.commit(() => saveMock({ id, date: mockDate, name, scores }))
+    const save = id => {
+      if (this.commit(() => saveMock({ id, date: mockDate, name, scores }))) this.afterScore()
+    }
     const duplicate = mocks.find(mock => mock.name === name.trim() && mock.date === mockDate)
     if (mockId || !duplicate) return save(mockId)
     this.setData({ busy: true })

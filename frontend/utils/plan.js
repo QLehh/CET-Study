@@ -5,8 +5,7 @@ const { getProfile } = require('./profile')
 const { getTasks } = require('./focus')
 const { allocate } = require('../mock/plan')
 
-// 后端教学时再填写服务地址。页面只依赖统一的计划对象。
-const baseUrl = ''
+const { config, post, hasText } = require('./api')
 const names = ['精听一段对话', '限时完成一篇阅读', '仿写句型或翻译短文']
 
 function buildInput(profile = getProfile(), notes = getNotes(), date = day()) {
@@ -41,14 +40,22 @@ function validate(plan, input) {
   return plan
 }
 
-async function requestPlan(input, url = baseUrl) {
-  if (!url) return validate(allocate(input), input)
-  const response = await new Promise((resolve, reject) => wx.request({
-    url: url + '/api/plan', method: 'POST', data: input, timeout: 8000,
-    success: resolve, fail: () => reject(new Error('连接计划服务失败，请检查网络后重试'))
-  }))
-  if (response.statusCode !== 200) throw new Error('计划服务暂不可用，请重试')
-  return validate(response.data, input)
+async function requestPlan(input, url = config.baseUrl) {
+  const ai = input.mode === 'ai'
+  const source = ai ? 'ai' : input.custom ? 'manual' : 'rule'
+  if (!url && !ai) return validate({ ...allocate(input), source }, input)
+  const plan = validate(await post('/api/plan', { mode: 'rule', ...input }, url), input)
+  if (plan.source !== source && (ai || plan.source || input.mode)) throw new Error('计划来源有误')
+  if (ai && (!hasText(plan.reason) || !plan.sections.every(s => hasText(s.exercise)))) {
+    throw new Error('推荐理由或练习说明不完整')
+  }
+  for (const [i, row] of plan.sections.entries()) {
+    const seconds = row.ids.reduce((sum, id) => sum + input.due.find(n => n.id === id).seconds, 0)
+    if (Math.ceil(seconds / 60) !== row.reviewMinutes || (input.custom && row.minutes !== input.custom[i])) {
+      throw new Error('计划复习时长或分配有误')
+    }
+  }
+  return plan
 }
 
 // 保留已开始时的预算，复习卡与计时状态每次重新比对，避免做完又出现。
@@ -60,7 +67,8 @@ function present(input, plan, tasks, events, locked) {
     const ids = s.ids.filter(id => input.due.some(n => n.section === s.id && n.id === id))
     const completed = s.ids.filter(id => events.some(e => e.noteId === id)).length
     const overflow = input.due.filter(n => n.section === s.id && !ids.includes(n.id)).length
-    return { ...s, gap, weight, name: sections[i].name, exercise: names[i], ids, completed, overflow,
+    return { ...s, gap, weight, name: sections[i].name, exercise: plan.source === 'ai' ? s.exercise : names[i],
+      score: input.scores ? input.scores[i] : '—', target: input.target ? input.target[i] : '—', ids, completed, overflow,
       practiceDone: !!(task && task.done), started: !!task, errors: input.errors[i] }
   })
   // 每个板块最多有一组复习任务和一项新练习。移除的未做卡不算完成。
@@ -86,9 +94,11 @@ function present(input, plan, tasks, events, locked) {
     const gap = priority.gap === null ? '板块' : '距分项目标差 ' + priority.gap + ' 分，'
     reason = priority.name + gap + '近两周记录错因 ' + priority.errors + ' 条，建议优先练习。'
   }
-  if (locked) reason = '今日已开始，保留本轮预算。新资料将用于下一次推荐。'
+  if (plan.source === 'ai') reason = plan.reason
+  if (locked) reason = '今日计划已开始，新时长明天生效。'
   return { rows, doneTasks, totalTasks, minutes: plan.minutes, reviewMinutes, practiceMinutes: plan.minutes - reviewMinutes,
-    scores, target, reason, locked, mock: !baseUrl,
+    scores, target, reason, locked, mock: !config.baseUrl && plan.source !== 'ai', source: plan.source || 'rule',
+    progress: target && scores ? Math.min(100, scores / target * 100) : 0,
     gap: target !== null && scores !== null ? target - scores : null }
 }
 
@@ -107,27 +117,114 @@ function planProgress(date = day()) {
   return { locked, tasks, events, previous, saved, storageKey }
 }
 
-async function todayPlan(options = {}) {
+// 用考试、日期、资料和已保存版本约束预览及写入，防止迟到响应覆盖开练进度。
+function snapshot() {
   const input = buildInput()
-  const { locked, tasks, events, previous, saved, storageKey } = planProgress(input.date)
+  const state = planProgress(input.date)
+  const version = JSON.stringify([input, state.previous && state.previous.revision, state.locked])
+  return { input, state, version }
+}
+
+function isCurrent(version) {
+  try { return snapshot().version === version }
+  catch (err) { return false }
+}
+
+function pausedSection(rows) {
+  return rows.findIndex(row => {
+    if (!row.ids.length) return false
+    const session = wx.getStorageSync(key('session') + '.' + row.id)
+    return session && Array.isArray(session.queue) && session.queue.some(card => card && row.ids.includes(card.id))
+  })
+}
+
+function checkVersion(version) {
+  const current = snapshot()
+  if (current.version !== version || current.state.locked) throw new Error('计划已变化，请重新查看')
+  return current
+}
+
+function commit(input, plan, version) {
+  const { state } = checkVersion(version)
+  const revision = ((state.previous && state.previous.revision) || 0) + 1
+  const reference = plan.source === 'ai' ? plan.sections.map(s => s.minutes) :
+    state.saved && state.previous.reference || null
+  wx.setStorageSync(state.storageKey, { input, plan, date: input.date, revision, reference,
+    custom: input.custom, reviewFirst: input.reviewFirst })
+}
+
+async function recommend(version) {
+  const { input, state } = checkVersion(version)
+  const plan = await requestPlan({ ...input, mode: 'ai', reviewFirst: state.previous.reviewFirst })
+  checkVersion(version)
+  return { plan, version, rows: plan.sections.map((row, i) => ({
+    ...row, name: sections[i].name, delta: row.minutes - state.saved.sections[i].minutes
+  })) }
+}
+
+function adopt(candidate) {
+  const { input, state } = checkVersion(candidate.version)
+  input.reviewFirst = state.previous.reviewFirst
+  commit(input, candidate.plan, candidate.version)
+}
+
+// 成绩先独立保存。用户可在查看新分钟数后决定是否替换今天的任务。
+function scorePreview() {
+  const { input, state, version } = snapshot()
+  if (state.locked || !state.saved || state.previous.input.minutes !== input.minutes) return null
+  const plan = { ...allocate(input), source: 'rule' }
+  const changes = plan.sections.map((row, i) =>
+    sections[i].name + ' ' + state.saved.sections[i].minutes + ' → ' + row.minutes + ' 分钟')
+  return { version, input, plan, changes: changes.join('\n') }
+}
+
+function applyScore(preview, replace) {
+  if (!preview) return
+  const { input, plan, version } = preview
+  if (replace) return commit(input, plan, version)
+  const { state } = checkVersion(version)
+  wx.setStorageSync(state.storageKey, { ...state.previous, retainedScores: input.scores,
+    revision: (state.previous.revision || 0) + 1 })
+}
+
+async function todayPlan(options = {}) {
+  const { input, state, version } = snapshot()
+  const { locked, tasks, events, previous, saved } = state
   let plan = saved
   let custom = saved ? previous.custom : null
   let reviewFirst = saved ? previous.reviewFirst : true
-  if (options.adjust && locked) throw new Error('已有学习进度，今天沿用原分配')
   if (options.adjust) {
+    if (locked) throw new Error('已有学习进度，今天沿用原分配')
+    if (options.version && options.version !== version) throw new Error('计划已变化，请重新查看')
     custom = options.custom
     reviewFirst = options.reviewFirst
   }
   if (!locked) {
-    // 手调只对今天生效。当默认总时长变化时重新匹配预算。
     if (custom && custom.reduce((a, b) => a + b, 0) !== input.minutes) custom = null
     input.custom = custom
     input.reviewFirst = reviewFirst
-    plan = await requestPlan(input)
-    if (exam() !== input.exam || day() !== input.date) throw new Error('考试或日期已变化，请刷新')
-    wx.setStorageSync(storageKey, { date: input.date, custom, reviewFirst, plan, input })
+    const basis = saved && previous.retainedScores
+      ? { ...previous.input, scores: previous.retainedScores } : saved && previous.input
+    if (options.adjust || !saved || JSON.stringify(input) !== JSON.stringify(basis)) {
+      try {
+        plan = await requestPlan({ ...input, mode: 'rule' })
+      } catch (err) {
+        if (options.adjust || !config.baseUrl) throw err
+        plan = { ...allocate(input), source: custom ? 'manual' : 'rule', offline: true }
+      }
+      // 首页与计划页可能同时请求同一份规则，只让最先返回的结果落盘。
+      if (!options.adjust && !isCurrent(version)) {
+        const latest = snapshot()
+        if (latest.input.exam === input.exam && latest.input.date === input.date && latest.state.saved) {
+          if (latest.state.previous.revision !== (previous && previous.revision)) return todayPlan()
+        }
+      }
+      commit(input, plan, version)
+    }
   }
-  return { ...present(input, plan, tasks, events, locked), custom, reviewFirst, exam: input.exam }
+  const current = snapshot()
+  return { ...present(input, plan, tasks, events, locked), custom, reviewFirst, exam: input.exam,
+    version: current.version, reference: current.state.previous.reference || null, offline: !!plan.offline }
 }
 
-module.exports = { buildInput, requestPlan, todayPlan, planProgress }
+module.exports = { isCurrent, pausedSection, scorePreview, applyScore, buildInput, requestPlan, todayPlan, planProgress, recommend, adopt }

@@ -33,3 +33,8 @@ page { background: #111b32; }
 .focus .action { background: var(--color-accent); color: var(--color-dark); }
 .focus .record { background: transparent; font-size: 26rpx; }
 .guide .record { margin-top: 16rpx; border-top: 1px solid #415071; padding-bottom: 0; text-align: left; border-radius: 0; }
+.focus {background:radial-gradient(circle at 100% 0%,#203663,transparent 45%),#101c36;}
+.face {background:#101c36;outline:6rpx dotted #435172;outline-offset:-30rpx;}
+.guide {background:#192640;font-size:26rpx;}
+.focus .page-title {margin:54rpx 0 12rpx;}
+.focus .action {font-weight:bold;}

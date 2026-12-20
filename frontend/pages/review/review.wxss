@@ -70,16 +70,15 @@
 .date { margin-top: 8rpx; font-size: 22rpx; }
 
 /* 小结 */
-.stamp {
-  width: 108rpx;
-  height: 108rpx;
-  border-radius: 50%;
-  margin: 0 auto;
-  background: var(--color-primary);
-  color: white;
-  font-size: 60rpx;
-  box-shadow: 0 0 0 12rpx var(--color-primary-light);
-}
+.done {width:380rpx;height:258rpx;}
+.interval {background:#4261dc;height:12rpx;border-radius:8rpx;}
+.overview {border:0;background:#181f34;}
+.paper {border-radius:38rpx;background:#fffcf6;}
+.night {background:linear-gradient(155deg,#111b32,#192c59);}
+.review .choice {min-height:124rpx;}
+.distribution .bg-green {background:#198574;}
+.distribution .bg-red {background:#e47860;}
+.distribution .bg-yellow {background:#f7cc51;}
 .distribution { margin-top: 22rpx; border-radius: 10rpx; overflow: hidden; }
 .distribution view { height: 16rpx; }
 .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

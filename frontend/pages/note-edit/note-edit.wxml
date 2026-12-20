@@ -1,68 +1,70 @@
-<view class="page">
-  <view class="page-title">{{editing ? '编辑笔记' : '记一条笔记'}}</view>
-  <view class="subtitle">选择类型后填写，星号为必填。复习时先看题面，再核对答案。</view>
-
-  <view class="card section" wx:if="{{loadError}}">
-    <view class="error">{{loadError}}</view>
-    <button class="section" bindtap="loadNote">重新读取</button>
-  </view>
-  <block wx:elif="{{!saved}}">
-    <!-- 分类选择 -->
-    <view class="types">
-      <view wx:for="{{categories}}" wx:key="id"
-        class="type {{categoryId === item.id ? 'selected' : ''}}"
-        data-id="{{item.id}}" bindtap="chooseType">{{item.name}}</view>
+<view class="page with-dock">
+  <view wx:if="{{loadError}}" class="panel">{{loadError}}<button bindtap="loadNote">重新读取</button></view>
+  <block wx:elif="{{choosing}}">
+    <view class="page-title">今天想记下什么？</view>
+    <view class="subtitle">选一种笔记，写下题面和自己的解法。</view>
+    <view class="hero section" data-id="vocabulary" bindtap="chooseType">
+      <view class="number">Aa</view><view class="section-title">收录生词　＋</view>
+      输入单词或词组，可用 AI 补全释义和例句
     </view>
-
-    <!-- 笔记表单 -->
-    <view class="card">
-      <view class="between">
-        <text>标题 · 回忆题面 *</text>
-        <text class="subtitle">{{titleCount}} / 80</text>
-      </view>
-      <input class="field" value="{{title}}" data-field="title"
-        bindinput="onInput" maxlength="-1" placeholder="{{prompts[categoryId][0]}}" />
-
-      <view class="between section">
-        <text>笔记内容 · 核对答案 *</text>
-        <text class="subtitle">{{summaryCount}} / 5000</text>
-      </view>
-      <textarea class="field body" value="{{summary}}" data-field="summary"
-        bindinput="onInput" maxlength="-1" placeholder="{{prompts[categoryId][1]}}" />
-
-      <block wx:if="{{categoryId === 'mistake' || categoryId === 'listening'}}">
-        <view class="section">主错因（选填，最多 20 字）</view>
-        <input class="field" value="{{reason}}" data-field="reason"
-          bindinput="onInput" maxlength="-1" placeholder="如漏看转折、混淆例证和观点" />
-      </block>
-
-      <block wx:if="{{categoryId === 'mistake' || categoryId === 'vocabulary'}}">
-        <view class="section">来源板块</view>
-        <view class="row gap section-options">
-          <view wx:for="{{sections}}" wx:key="id" data-id="{{item.id}}"
-            class="equal option {{section === item.id ? 'selected' : ''}}"
-            bindtap="chooseSection">{{item.name}}</view>
-        </view>
-      </block>
-
-      <view class="section">来源（选填）</view>
-      <input class="field" value="{{source}}" data-field="source"
-        bindinput="onInput" maxlength="-1" placeholder="如 2026 年 6 月阅读真题" />
-
-      <view class="between section">
-        <view class="equal">
-          <view>加入分级复习</view>
-          <view class="subtitle">{{reviewEnabled ? (editing ? '沿用原等级和排期' : '从 L1 开始，明天首次复习') : '不进到期清单，仍可从详情加练'}}</view>
-        </view>
-        <switch checked="{{reviewEnabled}}" color="#3049a5" data-field="reviewEnabled" bindchange="onInput" />
+    <view class="notice section" wx:for="{{available}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseType">继续编辑 · {{item.name}}草稿　›</view>
+    <view class="section-title section">按类型新建</view>
+    <view class="grid">
+      <view class="panel row gap" wx:for="{{categories}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseType">
+        <image class="glyph" src="/art/{{item.id}}.png"/>{{item.name}}
       </view>
     </view>
-
-    <!-- 保存成功后只允许重试返回 -->
-    <view class="error" wx:if="{{error}}">{{error}}</view>
-    <button class="btn-primary section" bindtap="saveNote" disabled="{{saving}}">
-      {{saving ? '正在保存…' : (editing ? '保存修改' : '保存到知识库')}}
-    </button>
   </block>
-  <button class="back" wx:else bindtap="back">已保存，返回上一页</button>
+  <block wx:elif="{{!saved}}">
+    <view class="between strong">笔记类型<text class="link" bindtap="draftMenu">草稿与退出　›</text></view>
+    <scroll-view class="types" scroll-x scroll-into-view="t-{{categoryId}}">
+      <view wx:for="{{categories}}" wx:key="id" id="t-{{item.id}}" class="type {{categoryId === item.id ? 'selected' : ''}}" data-id="{{item.id}}" bindtap="chooseType">{{item.name}}</view>
+    </scroll-view>
+    <view class="between section"><text class="strong">{{categoryId==='vocabulary'?'单词或词组':'题面或原文'}}</text><text class="mini">{{titleCount}} / 80</text></view>
+    <input class="field term" value="{{title}}" data-field="title" bindinput="onInput" maxlength="-1" placeholder="{{prompts[categoryId][0]}}" placeholder-class="mini"/>
+    <view class="danger" wx:if="{{titleCount>80}}">已超出 {{titleCount-80}} 字</view>
+    <block wx:if="{{categoryId==='vocabulary'}}">
+      <view class="section strong">语境原句 <text class="mini">选填</text></view>
+      <textarea class="field english" value="{{context}}" data-field="context" bindinput="onInput" maxlength="-1" auto-height placeholder="粘贴看到这个词的原句" placeholder-class="subtitle"/>
+      <button class="suggest" bindtap="suggest" disabled="{{!titleCount || titleCount>80 || requesting}}">✧ {{requesting?'补全中…':'AI 补全释义和例句'}}</button>
+      <view wx:if="{{aiError}}" class="danger">{{aiError}}　<text class="link" bindtap="suggest">重试</text></view>
+    </block>
+    <view class="between section"><text class="strong">笔记内容</text><text class="mini">{{summaryCount}} / 5000 · 核对时显示</text></view>
+    <textarea class="field body" value="{{summary}}" focus="{{focusBody}}" cursor="{{cursor}}" data-field="summary" cursor-spacing="75" bindinput="onInput" maxlength="-1" placeholder="{{prompts[categoryId][1]}}"/>
+    <view class="section" wx:if="{{categoryId==='mistake'||categoryId==='listening'}}">
+      <text wx:for="{{categoryId==='mistake'?['混淆例证和观点','定位偏差','漏看转折']:['漏听转折','连读弱读','生词']}}" wx:key="*this" class="option {{reason===item?'selected':''}}" bindtap="selectReason" data-value="{{item}}">{{item}}</text>
+    </view>
+    <view class="panel section">
+      <view class="between line" wx:if="{{categoryId==='mistake'||categoryId==='listening'}}">主错因<input class="equal" value="{{reason}}" data-field="reason" bindinput="onInput" maxlength="-1" placeholder="选填，最多 20 字"/></view>
+      <view class="between line" wx:if="{{categoryId==='mistake'||categoryId==='vocabulary'}}">来源板块
+        <view><text wx:for="{{sections}}" wx:key="id" data-id="{{item.id}}" class="option {{section===item.id?'selected':''}}" bindtap="chooseSection">{{item.name}}</text></view>
+      </view>
+      <view class="between line">来源<input class="equal" value="{{source}}" data-field="source" bindinput="onInput" maxlength="-1" placeholder="试卷、题号等（选填）"/></view>
+      <view class="between line"><view>加入分级复习　<text class="mini">{{reviewEnabled?(editing?'沿用原排期':'明天首轮'):'仅收录'}}</text></view>
+        <switch checked="{{reviewEnabled}}" color="#2e49cc" data-field="reviewEnabled" bindchange="onInput"/></view>
+    </view>
+    <view wx:if="{{summaryCount>5000}}" class="danger">已超出 {{summaryCount-5000}} 字</view>
+    <view class="dock"><view class="danger" wx:if="{{error}}">{{error}}</view>
+      <button class="cta" disabled="{{saving || !titleCount || !summaryCount}}" bindtap="saveNote">✓　{{saving?'保存中…':(editing?'保存修改':'保存笔记')}}</button>
+    </view>
+  </block>
+  <button wx:else bindtap="back">已保存，查看笔记</button>
 </view>
+<page-container show="{{!!candidate}}" position="bottom" round bind:leave="dismiss">
+  <view class="drawer" wx:if="{{candidate}}">
+    <view class="drawer-handle"></view>
+    <view class="row gap"><image class="glyph" src="/art/ai.png"/><text class="section-title equal">AI 补全预览</text><view class="close-btn center" bindtap="dismiss">×</view></view>
+    <scroll-view scroll-y class="drawer-body">
+      <view class="between gap"><view class="equal section-title prose">{{title}}</view><text class="link" wx:if="{{!adjusting}}" bindtap="adjustCandidate">手动调整</text></view>
+      <textarea wx:if="{{adjusting}}" class="field adjust" focus maxlength="-1" value="{{editText}}" bindinput="editCandidate"/>
+      <view wx:else class="panel section prose">
+        <view class="line" wx:if="{{context}}"><view class="mini">原文语境</view><view class="english">{{context}}</view></view>
+        <view class="line strong"><text class="badge">{{context?'句中义':'常用释义'}}</text>　{{candidate[0]}}</view>
+        <view class="line"><view class="mini">同义例句</view><view class="english">{{candidate[1]}}</view>{{candidate[2]}}</view>
+      </view>
+      <view class="subtitle section">由 AI 生成，填入后可修改，保存才会入库。</view>
+    </scroll-view>
+    <view class="danger">{{candidateError}}</view>
+    <view class="row gap"><button wx:if="{{adjusting}}" class="minor" bindtap="cancelCandidate">取消调整</button><button wx:else class="minor" bindtap="dismiss">暂不使用</button><button class="cta equal" bindtap="accept">✓　采纳并填入</button></view>
+  </view>
+</page-container>

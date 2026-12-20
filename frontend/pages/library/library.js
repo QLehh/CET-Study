@@ -1,3 +1,4 @@
+const routes = require('../../utils/routes')
 const { categories: types, getNotes, getEvents, undoRemaining, restoreNote } = require('../../utils/noteStore.js')
 const { exam } = require('../../utils/exam')
 const { getTasks } = require('../../utils/focus')
@@ -5,7 +6,7 @@ const { dueNotes } = require('../../utils/review')
 const { calculate } = require('../../utils/stats')
 
 const pageSize = 30
-const defaults = { keyword: '', activeCategory: 'all', sortIndex: 0, dueOnly: false }
+const defaults = { keyword: '', activeCategory: 'all', sortIndex: 0, dueOnly: false, favorites: false, selectedLevels: [], sources: [], reasonFilter: null }
 
 // 卡片只带摘要。完整内容留在逻辑层用于搜索，复习事件不用传给视图。
 function card(note) {
@@ -13,7 +14,7 @@ function card(note) {
   const type = types.find(item => item.id === categoryId)
   const summary = Array.from(note.summary.replace(/\s+/g, ' '))
   return {
-    id, categoryId, title, level, status, example: typeof id === 'number',
+    id, categoryId, title, level, status, favorite: !!note.favorite, example: typeof id === 'number',
     typeName: type ? type.name : '其他',
     summary: summary.slice(0, 80).join('') + (summary.length > 80 ? '…' : ''),
     source: Array.from(note.source).slice(0, 40).join('')
@@ -71,6 +72,11 @@ Page({
         this.limit = pageSize
       }
       const notes = getNotes()
+      if (routes.filter) {
+        this.setData({ ...defaults, reasonFilter: routes.filter })
+        routes.filter = null
+      }
+      this.setData({ sourceOptions: Array.from(new Set(notes.map(n => n.source).filter(Boolean))) })
       this.records = notes
       this.dueIds = new Set(dueNotes(notes).map(note => note.id))
       const { total, weekNew, mastery, due } = calculate(notes, getEvents(), getTasks())
@@ -114,6 +120,21 @@ Page({
     this.applyFilters()
   },
 
+  filters() { this.setData({ filtering: true }) },
+  hideFilters() { this.setData({ filtering: false }) },
+  review() {
+    this.hideFilters()
+    wx.navigateTo({ url: '/pages/review/review' })
+  },
+  toggleFilter(e) {
+    const { field, value } = e.currentTarget.dataset
+    const list = this.data[field]
+    const selected = Array.isArray(list) ? (list.includes(value)
+      ? list.filter(v => v !== value) : list.concat(value)) : !list
+    this.setData({ [field]: selected })
+    this.applyFilters()
+  },
+
   toggleDue() {
     this.setData({ dueOnly: !this.data.dueOnly })
     this.applyFilters()
@@ -124,10 +145,18 @@ Page({
     if (!keepLimit) this.limit = pageSize
     const { keyword, activeCategory, sortIndex, dueOnly } = this.data
     const key = keyword.trim().toLowerCase()
+    const { favorites, selectedLevels, sources, reasonFilter } = this.data
+    this.setData({ filtered: !!(favorites || selectedLevels.length || sources.length || reasonFilter || key || dueOnly || sortIndex || activeCategory !== 'all'),
+      levelOptions: this.data.levels.map(value => ({ value, active: selectedLevels.includes(value) })),
+      sourceTags: this.data.sourceOptions.map(value => ({ value, active: sources.includes(value) })) })
     this.results = this.records.filter(note => {
       if (activeCategory !== 'all' && note.categoryId !== activeCategory) return false
+      if (favorites && !note.favorite) return false
+      if (selectedLevels.length && !selectedLevels.includes(note.level)) return false
+      if (sources.length && !sources.includes(note.source)) return false
+      if (reasonFilter && (note.reason !== reasonFilter.name || !reasonFilter.ids.includes(note.id))) return false
       if (dueOnly && !this.dueIds.has(note.id)) return false
-      return !key || [note.title, note.summary, note.reason, note.source].some(
+      return !key || [note.title, note.summary, note.context, note.reason, note.source].some(
         text => text.toLowerCase().includes(key)
       )
     })
@@ -153,6 +182,7 @@ Page({
   },
 
   openStats() {
+    routes.activity = true
     wx.switchTab({ url: '/pages/analysis/analysis' })
   },
 
@@ -166,7 +196,7 @@ Page({
 
   openAdd() {
     wx.navigateTo({
-      url: '/pages/note-edit/note-edit?categoryId=' + this.data.activeCategory
+      url: '/pages/note-edit/note-edit' + (this.data.activeCategory === 'all' ? '' : '?categoryId=' + this.data.activeCategory)
     })
   }
 })

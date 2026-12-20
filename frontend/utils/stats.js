@@ -102,6 +102,7 @@ function calculate(notes, events, tasks, today = day()) {
   const enabled = active.filter(n => n.reviewEnabled !== false && n.title.trim() && n.summary.trim())
   const mastered = enabled.filter(n => n.level === 4 || n.level === 5)
   return {
+    totalMinutes: minutes(Array.from(time.values()).reduce((sum, item) => sum + item.total, 0)),
     total: active.length, weekNew, mastery: enabled.length ? percent(mastered.length, enabled.length) : '—',
     due: due.length, todayDone: reviewed.get(today) || 0,
     todayMinutes: minutes(time.has(today) ? time.get(today).total : 0),

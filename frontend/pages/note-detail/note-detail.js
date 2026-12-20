@@ -1,3 +1,4 @@
+const { answerOf, wordView } = require('../../utils/word')
 const { getNotes, categories, sections, deleteNote, setReviewEnabled } = require('../../utils/noteStore.js')
 const { dueNotes } = require('../../utils/review.js')
 
@@ -29,7 +30,7 @@ Page({
       const type = note && categories.find(item => item.id === note.categoryId)
       const section = note && sections.find(item => item.id === note.section)
       this.setData({
-        note: note || null,
+        note: note || null, answer: answerOf(note), word: wordView(note),
         due: !!note && dueNotes([note]).length > 0,
         sectionName: section ? section.name : '',
         categoryName: type ? type.name : '其他',
@@ -45,6 +46,15 @@ Page({
   reviewNote() {
     if (!this.data.note || this.data.fromReview) return
     wx.navigateTo({ url: '/pages/review/review?id=' + encodeURIComponent(this.id) })
+  },
+
+  rules() { wx.navigateTo({ url: '/pages/review/review?rules=1' }) },
+
+  favorite() {
+    try {
+      require('../../utils/noteStore').toggleFavorite(this.id)
+      this.reloadNote()
+    } catch (err) { wx.showToast({ title: '收藏更新失败', icon: 'none' }) }
   },
 
   toggleReview() {

@@ -76,3 +76,12 @@
   width: 100% !important;
   margin: 32rpx auto 12rpx;
 }
+.chip {padding:12rpx 18rpx;font-size:24rpx;}
+.active {box-shadow:0 3rpx 8rpx #181f3912;}
+.points {width:116rpx;margin:0;background:white;border:1rpx solid #dedcd4;}
+.invalid {border-color:#ce4264;background:#fff1f1;color:#b62643;}
+.duration {border-radius:40rpx;padding:14rpx 0;}
+.line + .line {border-top:0;}
+.hero .number {font-size:76rpx;}
+.page-title {font-size:42rpx;}
+.menu .small {padding:12rpx 16rpx;}
