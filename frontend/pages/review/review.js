@@ -1,7 +1,7 @@
 const store = require('../../utils/noteStore')
 const { day, dueNotes, mixQueue, nextReview } = require('../../utils/review')
 
-const sessionKey = 'shiying.cet6.session.v1'
+const { key } = require('../../utils/exam')
 const prompts = {
   mistake: '重新作答，想一想判断依据。',
   vocabulary: '回忆它在语境中的含义。',
@@ -25,7 +25,7 @@ Page({
   onLoad(options) {
     this.options = options
     // 单卡和板块任务不覆盖首页未完成的混合复习。
-    this.key = sessionKey + (options.id ? '.note.' + options.id : options.section ? '.' + options.section : '')
+    this.key = key('session') + (options.id ? '.note.' + options.id : options.section ? '.' + options.section : '')
   },
 
   onShow() {
@@ -244,7 +244,7 @@ Page({
   },
   showList() {
     this.options = {}
-    this.key = sessionKey
+    this.key = key('session')
     this.setData({ stage: 'list' })
     this.retryLoad()
   },

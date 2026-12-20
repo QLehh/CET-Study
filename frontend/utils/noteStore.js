@@ -1,6 +1,6 @@
 const { notes: initialNotes } = require('../mock/notes.js')
 const { normalize, dueNotes, day, addDays, nextReview } = require('./review')
-const KEY = 'shiying.cet6.notes.v1'
+const { exam, key } = require('./exam')
 
 // “全部”只在列表中使用，不能作为一条笔记的类型
 const categories = [
@@ -34,8 +34,9 @@ function prepareNote(note) {
 // 读取本地笔记并校验记录格式
 function readRows() {
   // 键不存在才用示例数据。已保存的 [] 表示用户清空了笔记。
+  const KEY = key('notes')
   if (!wx.getStorageInfoSync().keys.includes(KEY)) {
-    return initialNotes.slice()
+    return exam() === 'cet6' ? initialNotes.slice() : []
   }
   const notes = wx.getStorageSync(KEY)
   // 避免把损坏的缓存当作空库再写回
@@ -65,7 +66,7 @@ function saveNotes(notes, deleted) {
   if (deleted && deleted.events.length) {
     archive.push({ id: deleted.id, deletedAt: Date.now(), events: deleted.events })
   }
-  wx.setStorageSync(KEY, notes.concat(archive))
+  wx.setStorageSync(key('notes'), notes.concat(archive))
 }
 
 // 初始化复习状态，将新笔记插到列表首位
@@ -121,11 +122,11 @@ function deleteNote(id) {
   const index = locate(notes, id)
   const [note] = notes.splice(index, 1)
   saveNotes(notes, note)
-  removed = { note, index, until: Date.now() + 5000 }
+  removed = { exam: exam(), note, index, until: Date.now() + 5000 }
 }
 
 function undoRemaining() {
-  if (removed && removed.until <= Date.now()) removed = null
+  if (removed && (removed.exam !== exam() || removed.until <= Date.now())) removed = null
   return removed ? removed.until - Date.now() : 0
 }
 

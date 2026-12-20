@@ -44,6 +44,7 @@ Page({
     // 已存在的 TabBar 页面
     const tabRoutes = {
       plan: '/pages/plan/plan',
+      practice: '/pages/plan/plan',
       stats: '/pages/analysis/analysis'
     }
   
@@ -61,6 +62,12 @@ Page({
       return
     }
   
+    if (action === 'profile' || action === 'exam') {
+      const query = action === 'exam' ? '?tab=goal' : ''
+      wx.navigateTo({ url: '/pages/profile/profile' + query })
+      return
+    }
+
     if (action === 'review') {
       wx.navigateTo({ url: '/pages/review/review' })
       return
@@ -73,13 +80,10 @@ Page({
 
     // 尚未实现的功能入口
     const names = {
-      practice: '开始练习',
       photo: '拍照整理',
       audio: '导入音频',
       capture: '全部录入方式',
-      exam: '备考设置',
-      reminder: '复习提醒',
-      profile: '个人中心'
+      reminder: '复习提醒'
     }
   
     wx.showToast({

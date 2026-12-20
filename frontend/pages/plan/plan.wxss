@@ -1,1 +1,22 @@
-/* pages/plan/plan.wxss */
+.plan { padding-bottom: calc(40rpx + env(safe-area-inset-bottom)); }
+.plan button { font-size: 26rpx; line-height: 1.5; }
+.plan button::after { border: none; }
+.plan .plain { margin: 0; padding: 22rpx 0; background: transparent; }
+.plan .link, .line { color: var(--color-primary); }
+.hero { padding: 32rpx; font-size: 25rpx; background: linear-gradient(135deg,#3049a5,#3d59ca); }
+.number { font-size: 56rpx; margin: 18rpx 0; }
+.bar { display: flex; height: 14rpx; border-radius: 8rpx; overflow: hidden; margin-bottom: 16rpx; }
+.listening { background: #88ceff; }
+.reading { background: #86dabe; }
+.writing { background: #e5beff; }
+.explain { margin: 16rpx 0; background: var(--color-primary-light); padding: 24rpx; border-radius: 18rpx; line-height: 1.7; }
+.task { margin-bottom: 18rpx; }
+.heading { font-weight: bold; font-size: 32rpx; margin-bottom: 12rpx; }
+.spot { width: 20rpx; height: 32rpx; border-radius: 8rpx; }
+.task .line { width: 100%; background: var(--color-bg); padding: 22rpx 16rpx; margin-top: 14rpx; font-weight: 500; }
+.overflow { color: var(--color-primary); padding: 22rpx 0 0; font-size: 25rpx; }
+.editor .edit-row { margin-bottom: 16rpx; }
+.edit-row button { margin: 0 14rpx; padding: 20rpx; width: 84rpx; }
+.edit-row text { min-width: 64rpx; text-align: center; }
+.editor .btn-primary { width: 100%; }
+.invalid { color: var(--color-danger); }

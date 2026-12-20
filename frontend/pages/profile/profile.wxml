@@ -1,0 +1,124 @@
+<view class="page">
+  <view wx:if="{{!profile}}" class="card section">
+    <view class="error">{{error}}</view>
+    <button bindtap="reload">重新读取</button>
+  </view>
+  <block wx:else>
+    <view class="between">
+      <view class="page-title">{{tabs[tab]}}</view>
+      <view class="row segmented">
+        <view class="chip {{exam === 'cet4' ? 'active' : ''}}" data-id="cet4" bindtap="chooseExam">四级</view>
+        <view class="chip {{exam === 'cet6' ? 'active' : ''}}" data-id="cet6" bindtap="chooseExam">六级</view>
+      </view>
+    </view>
+    <view class="row segmented section">
+      <view wx:for="{{['overview', 'goal', 'score']}}" wx:key="*this"
+        class="equal chip {{item === tab ? 'active' : ''}}" data-id="{{item}}" bindtap="chooseTab">{{tabs[item]}}</view>
+    </view>
+
+    <block wx:if="{{tab === 'overview'}}">
+      <view class="primary-card section">
+        <view class="between">
+          <text>{{exam === 'cet4' ? '英语四级' : '英语六级'}} · 备考中</text>
+          <text>仅存本机</text>
+        </view>
+        <view class="number">{{targetTotal || '未设置'}}<text class="unit"> 目标分</text></view>
+        <view>{{!profile.examDate ? '未设置考试日' : (profile.examDate === today ? '今天是考试日' : (today > profile.examDate ? '请设置下一次考试' : profile.examDate + ' 考试'))}}</view>
+      </view>
+      <view class="card section row">
+        <view class="equal center column" data-id="library" bindtap="go">
+          <view class="section-title">{{noteCount}} 条</view><view class="subtitle">知识库 ›</view>
+        </view>
+        <view class="equal center column" data-id="score" bindtap="chooseTab">
+          <view class="section-title">{{mocks.length}} 次</view><view class="subtitle">模考记录 ›</view>
+        </view>
+        <view class="equal center column" data-id="goal" bindtap="chooseTab">
+          <view class="section-title">{{profile.minutes}} 分钟</view><view class="subtitle">今天可用 ›</view>
+        </view>
+      </view>
+      <view class="section-title section">我的学习</view>
+      <view class="card menu">
+        <view class="between line" data-id="goal" bindtap="chooseTab">备考目标<text class="subtitle">编辑目标与时长 ›</text></view>
+        <view class="between line" data-id="score" bindtap="chooseTab">模考成绩<text class="subtitle">{{mocks.length ? '最近 ' + mocks[0].total + ' 分' : '录入第一次模考'}} ›</text></view>
+        <view class="between line" data-id="analysis" bindtap="go">学情分析<text class="subtitle">查看学习足迹 ›</text></view>
+        <view class="between line" data-id="plan" bindtap="go">今日计划<text class="subtitle">查看时间分配 ›</text></view>
+      </view>
+      <view class="subtitle section">四级和六级的笔记、成绩与计划分别保存在这台设备上。</view>
+    </block>
+
+    <block wx:else>
+      <view wx:if="{{tab === 'goal'}}" class="card section">
+        <picker mode="date" value="{{date || today}}" start="{{today}}" data-field="date" bindchange="input">
+          <view class="between line">考试日期<text class="link">{{date || '选填'}} ›</text></view>
+        </picker>
+        <view class="error" wx:if="{{date && today > date}}">请设置下一次考试日期</view>
+        <view class="row gap line">
+          <input class="equal field" placeholder="直接改总分（1–710）" value="{{totalInput}}"
+            type="number" maxlength="-1" data-field="totalInput" bindinput="input" />
+          <button class="small" bindtap="splitTotal">按比例分配</button>
+        </view>
+        <view class="subtitle">也可逐项设置。全部留空则暂不设目标。</view>
+      </view>
+      <view wx:else class="card section">
+        <picker mode="date" value="{{mockDate}}" end="{{today}}" data-field="mockDate" bindchange="input">
+          <view class="between line">模考日期<text class="link">{{mockDate}} ›</text></view>
+        </picker>
+        <input class="field" value="{{name}}" placeholder="试卷名称，如 2026 年 6 月第一套" maxlength="-1"
+          data-field="name" bindinput="input" />
+      </view>
+
+      <view class="section-title section">{{tab === 'goal' ? '分项目标' : (mockId ? '修改分项成绩' : '录入分项成绩')}}</view>
+      <view class="card menu">
+        <block wx:for="{{subjects}}" wx:key="*this">
+          <view class="between line">
+            <view class="equal">
+              <view>{{item}}</view>
+              <view class="subtitle">满分 {{limits[index]}}</view>
+            </view>
+            <button wx:if="{{tab === 'goal'}}" class="small" data-index="{{index}}" data-step="-1" bindtap="inputScore">−</button>
+            <input class="field points" type="number" maxlength="-1" data-index="{{index}}" placeholder="分数"
+              value="{{tab === 'goal' ? goal[index] : score[index]}}" bindinput="inputScore" />
+            <button wx:if="{{tab === 'goal'}}" class="small" data-index="{{index}}" data-step="1" bindtap="inputScore">＋</button>
+          </view>
+          <view class="error">{{tab === 'goal' ? goalErrors[index] : scoreErrors[index]}}</view>
+        </block>
+      </view>
+      <view class="primary-card section">
+        <view>{{tab === 'goal' ? '目标总分' : '本次总分'}}</view>
+        <view class="number">{{tab === 'goal' ? (goalTotal === null ? '—' : goalTotal) : (scoreTotal === null ? '—' : scoreTotal)}}<text class="unit"> / 710</text></view>
+        <view wx:if="{{tab === 'score'}}">{{comparison}}</view>
+      </view>
+      <block wx:if="{{tab === 'goal'}}">
+        <view class="section-title section">每天可用时间</view>
+        <view class="row gap section">
+          <view wx:for="{{durations}}" wx:key="*this" data-minutes="{{item}}" bindtap="pickMinutes"
+            class="equal duration {{item === minutes ? 'chosen' : ''}}">{{item}} 分钟</view>
+        </view>
+        <view wx:if="{{profile.nextMinutes}}" class="subtitle">今天 {{profile.minutes}} 分钟，明天起 {{profile.nextMinutes}} 分钟。</view>
+        <button class="btn-primary section" bindtap="submitGoal" disabled="{{busy}}">保存并查看计划 →</button>
+      </block>
+      <block wx:else>
+        <button class="btn-primary section" bindtap="submitScore" disabled="{{busy}}">{{mockId ? '保存修改' : '保存模考成绩'}}</button>
+        <button wx:if="{{mockId}}" class="small" bindtap="resetMock">取消编辑</button>
+      </block>
+    </block>
+    <view wx:if="{{error}}" class="error section">{{error}}</view>
+    <block wx:if="{{tab === 'score'}}">
+      <view class="between section">
+        <view class="section-title">历史模考 · {{mocks.length}} 次</view>
+        <view class="link" data-id="analysis" bindtap="go">查看学情 ›</view>
+      </view>
+      <view class="card menu">
+        <view wx:if="{{!mocks.length}}" class="subtitle">还没有模考记录，保存后可查看成绩变化。</view>
+        <view class="line row gap" wx:for="{{mocks}}" wx:key="id">
+          <view class="equal">
+            <view class="name">{{item.name}} · {{item.total}} 分</view>
+            <view class="subtitle">{{item.date}} · {{item.scores[0]}} / {{item.scores[1]}} / {{item.scores[2]}}</view>
+          </view>
+          <button class="small" data-id="{{item.id}}" bindtap="resetMock">编辑</button>
+          <button class="small remove" data-id="{{item.id}}" bindtap="removeMock">删除</button>
+        </view>
+      </view>
+    </block>
+  </block>
+</view>

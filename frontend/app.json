@@ -6,7 +6,9 @@
     "pages/analysis/analysis",
     "pages/note-detail/note-detail",
     "pages/note-edit/note-edit",
-    "pages/review/review"
+    "pages/review/review",
+    "pages/profile/profile",
+    "pages/focus/focus"
   ],
   "window": {
     "navigationBarTextStyle": "black",

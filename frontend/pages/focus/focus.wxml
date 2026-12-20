@@ -1,0 +1,40 @@
+<view class="page focus">
+  <view wx:if="{{loadError}}" class="section">
+    <view class="section-title">{{loadError}}</view>
+    <button wx:if="{{retryable}}" class="section action" bindtap="loadTask">重新读取</button>
+    <button class="section" bindtap="back">返回计划</button>
+  </view>
+  <block wx:else>
+    <view class="between">
+      <text class="tag">{{drill[0]}} · 新练习</text>
+      <text class="hint">{{date}} · 计划 {{minutes}} 分钟</text>
+    </view>
+    <view class="page-title section">{{drill[1]}}</view>
+    <view class="dial center" style="background-image: conic-gradient(#ffe394 {{percent}}%, #394765 0)">
+      <view class="face center column">
+        <text class="number">{{finished ? studied : remaining}}</text>
+        <text class="hint">{{finished ? '已完成 · 实际用时' : (expired ? '时间到' : (running ? '剩余时间' : (started ? '已暂停' : '准备开始')))}}</text>
+      </view>
+    </view>
+    <view class="card guide">
+      <view class="emphasis">这次怎么练</view>
+      <view>{{drill[2]}}</view>
+      <button wx:if="{{!finished}}" class="record" bindtap="note" disabled="{{!!error}}">＋ 记一条笔记　›</button>
+    </view>
+    <view wx:if="{{error}}" class="section">
+      <view class="emphasis">{{error}}</view>
+      <button class="section action" bindtap="persist">重新保存</button>
+    </view>
+    <block wx:else>
+      <view class="row gap section">
+        <button class="equal" wx:if="{{running}}" bindtap="pause">暂停</button>
+        <button class="equal {{!started || finished ? 'action' : ''}}" wx:else bindtap="start" disabled="{{confirming}}">
+          {{finished ? '再练一次' : (expired ? '再练 5 分钟' : (started ? '继续' : '开始练习'))}}
+        </button>
+        <button class="equal action" wx:if="{{!finished && (running || started)}}" bindtap="finish" disabled="{{confirming}}">完成这项</button>
+      </view>
+      <button class="record" bindtap="exit">{{finished ? '返回计划' : '退出练习'}}</button>
+      <view class="hint">{{next ? '下一项 · ' + next : '返回计划可查看其他任务'}}</view>
+    </block>
+  </block>
+</view>

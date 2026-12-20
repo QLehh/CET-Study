@@ -1,0 +1,78 @@
+.segmented {
+  padding: 6rpx;
+  border-radius: 20rpx;
+  background: #edebe4;
+}
+.chip, .duration {
+  font-size: 26rpx;
+  text-align: center;
+  padding: 18rpx 22rpx;
+  border-radius: 16rpx;
+}
+.active, .duration {
+  background: white;
+  color: var(--color-primary);
+  font-weight: bold;
+}
+.duration {
+  font-size: 24rpx;
+  padding: 20rpx 0;
+}
+.chosen {
+  background: var(--color-primary);
+  color: white;
+}
+.primary-card {
+  background: linear-gradient(115deg, #3049bb, #4058c9);
+  padding: 34rpx;
+}
+.number {
+  margin: 18rpx 0;
+}
+.unit {
+  font-size: 26rpx;
+  font-weight: normal;
+}
+.menu {
+  margin-top: 16rpx;
+}
+.line {
+  min-height: 96rpx;
+  padding: 16rpx 0;
+}
+.line + .line {
+  border-top: 1rpx solid var(--color-border);
+}
+.field {
+  height: 80rpx;
+  font-size: 26rpx;
+  background: var(--color-bg);
+  border-radius: var(--radius-small);
+  padding: 0 16rpx;
+}
+.points {
+  width: 156rpx;
+  text-align: center;
+  font-size: 30rpx;
+  margin: 0 10rpx;
+}
+.small {
+  width: auto !important;
+  margin: 0;
+  padding: 16rpx 22rpx;
+  font-size: 26rpx;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  line-height: 1.6;
+}
+.error, .remove {
+  color: var(--color-danger);
+  font-size: 24rpx;
+}
+.name {
+  word-break: break-all;
+}
+.btn-primary {
+  width: 100% !important;
+  margin: 32rpx auto 12rpx;
+}

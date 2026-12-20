@@ -1,0 +1,35 @@
+page { background: #111b32; }
+.focus {
+  min-height: 100vh;
+  background: linear-gradient(155deg, #111b32, #213462);
+  color: white;
+  text-align: center;
+  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
+}
+.hint { color: #ccd4e9; font-size: 24rpx; }
+.emphasis, .tag { color: var(--color-accent); font-weight: bold; }
+.tag { padding: 8rpx 18rpx; border-radius: 16rpx; background: #384153; }
+.dial, .face { border-radius: 50%; }
+.dial {
+  width: 420rpx;
+  height: 420rpx;
+  margin: 48rpx auto;
+  padding: 15rpx;
+  background-color: #394765;
+}
+.face { width: 100%; height: 100%; background: #18264b; gap: 12rpx; }
+.face .number { font-size: 82rpx; font-variant-numeric: tabular-nums; }
+.guide { background: #27385d; border: 1px solid #415071; text-align: left; line-height: 1.8; }
+.focus button {
+  width: 100%;
+  color: white;
+  background: #344468;
+  line-height: 1.5;
+  padding: 22rpx 12rpx;
+  font-size: 28rpx;
+  border-radius: 18rpx;
+}
+.focus button::after { border: 0; }
+.focus .action { background: var(--color-accent); color: var(--color-dark); }
+.focus .record { background: transparent; font-size: 26rpx; }
+.guide .record { margin-top: 16rpx; border-top: 1px solid #415071; padding-bottom: 0; text-align: left; border-radius: 0; }

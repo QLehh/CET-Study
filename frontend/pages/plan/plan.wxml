@@ -1,2 +1,67 @@
-<!--pages/plan/plan.wxml-->
-<view>今日六级学习计划</view>
+<view class="page plan">
+  <view class="between">
+    <view class="page-title">今日计划</view>
+    <button class="link plain" bindtap="goal">编辑目标 ›</button>
+  </view>
+  <view wx:if="{{loading}}" class="card section">正在分配学习时间…</view>
+  <view wx:elif="{{error}}" class="card section">
+    <view>{{error}}</view>
+    <button class="btn-primary section" bindtap="retry">重新加载</button>
+  </view>
+  <block wx:elif="{{plan}}">
+    <view class="card primary-card hero" bindtap="score">
+      <view class="between">
+        <text>{{plan.exam === 'cet6' ? '六级' : '四级'}} · 最近模考 → 目标</text>
+        <text>录入成绩 ›</text>
+      </view>
+      <view class="between">
+        <text class="number">{{plan.scores === null ? '—' : plan.scores}} → {{plan.target === null ? '—' : plan.target}}</text>
+        <text>{{plan.gap === null ? '暂无对比' : (plan.gap > 0 ? '还差 ' + plan.gap + ' 分' : '已达目标')}}</text>
+      </view>
+      <view class="bar">
+        <view wx:for="{{plan.rows}}" wx:key="id" style="flex: {{item.minutes}}" class="part {{item.id}}"></view>
+      </view>
+      <view class="between"><text wx:for="{{plan.rows}}" wx:key="id">{{item.name}} {{item.minutes}} 分钟</text></view>
+    </view>
+    <view class="between section">
+      <text class="section-title">今天学 {{plan.minutes}} 分钟</text>
+      <button wx:if="{{!plan.locked && !editing}}" bindtap="adjust" class="plain link">调整分配 ›</button>
+    </view>
+    <view class="explain">
+      <view>{{plan.reason}}</view>
+      <view class="subtitle">{{plan.mock ? '本地模拟计划' : '在线计划'}} · {{plan.locked ? '已有学习进度，保留原分配' : (plan.custom ? '今日已手动调整' : '按当前资料分配')}}</view>
+    </view>
+    <view class="card editor" wx:if="{{editing}}">
+      <view class="between edit-row" wx:for="{{plan.rows}}" wx:key="id">
+        <text class="equal">{{item.name}}</text>
+        <button bindtap="change" data-step="-5" data-index="{{index}}">−</button>
+        <text>{{draft[index]}}</text>
+        <button bindtap="change" data-step="5" data-index="{{index}}">＋</button>
+      </view>
+      <view class="between section">优先复习到期笔记<switch color="#3049a5" checked="{{first}}" bindchange="toggle"/></view>
+      <view class="section">已分配 {{assigned}} / {{plan.minutes}} 分钟</view>
+      <view wx:if="{{assigned !== plan.minutes}}" class="invalid">请调整至总时长一致</view>
+      <button class="btn-primary section" bindtap="save" disabled="{{assigned !== plan.minutes}}">保存今日分配</button>
+      <view class="between"><button class="plain" bindtap="cancel">取消</button><button class="plain link" bindtap="reset">恢复推荐</button></view>
+    </view>
+    <block wx:else>
+      <view wx:for="{{plan.rows}}" wx:key="id" class="card task">
+        <view class="between heading">
+          <view class="row gap"><view class="spot {{item.id}}"></view>{{item.name}}</view>
+          <text>{{item.minutes}} 分钟</text>
+        </view>
+        <view class="subtitle">复习预算 {{item.reviewMinutes}} 分钟 · 新练习 {{item.practiceMinutes}} 分钟</view>
+        <view class="subtitle" wx:if="{{item.gap !== null}}">分项目标还差 {{item.gap}} 分 · 近两周错因 {{item.errors}} 条</view>
+        <button class="line between" wx:if="{{item.ids.length}}" bindtap="review" data-index="{{index}}">
+          <text>复习 {{item.ids.length}} 条</text><text>去复习 ›</text>
+        </button>
+        <view class="subtitle" wx:if="{{item.completed}}">已复习 {{item.completed}} 条</view>
+        <button class="line between" wx:if="{{item.practiceMinutes}}" bindtap="focus" data-index="{{index}}">
+          <text>{{item.exercise}} · {{item.practiceMinutes}} 分钟</text>
+          <text>{{item.practiceDone ? '已完成 · 加练' : (item.started ? '继续 ›' : '开始 ›')}}</text>
+        </button>
+        <view class="overflow" wx:if="{{item.overflow}}" bindtap="allDue">另有 {{item.overflow}} 条待复习，查看全部 ›</view>
+      </view>
+    </block>
+  </block>
+</view>
