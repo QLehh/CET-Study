@@ -192,6 +192,7 @@ Page({
     const term = this.data.title.trim()
     const context = this.data.context.trim()
     if (!term || count(term) > 80 || this.data.requesting || this.data.candidate || this.scope !== exam()) return
+    if (count(context) > 1000) return this.setData({ aiError: '请将语境原句缩短到 1000 字以内' })
     const id = ++this.requestId
     this.setData({ requesting: true, aiError: '', focusBody: false })
     try {

@@ -43,15 +43,17 @@ function validate(plan, input) {
 async function requestPlan(input, url = config.baseUrl) {
   const ai = input.mode === 'ai'
   const source = ai ? 'ai' : input.custom ? 'manual' : 'rule'
-  if (!url && !ai) return validate({ ...allocate(input), source }, input)
+  if (!url && !ai) return validate({ ...allocate(input), source, local: true }, input)
   const plan = validate(await post('/api/plan', { mode: 'rule', ...input }, url), input)
   if (plan.source !== source && (ai || plan.source || input.mode)) throw new Error('计划来源有误')
-  if (ai && (!hasText(plan.reason) || !plan.sections.every(s => hasText(s.exercise)))) {
+  if (ai && (!hasText(plan.reason) || !plan.sections.every(s => !s.practiceMinutes || hasText(s.exercise)))) {
     throw new Error('推荐理由或练习说明不完整')
   }
   for (const [i, row] of plan.sections.entries()) {
     const seconds = row.ids.reduce((sum, id) => sum + input.due.find(n => n.id === id).seconds, 0)
-    if (Math.ceil(seconds / 60) !== row.reviewMinutes || (input.custom && row.minutes !== input.custom[i])) {
+    if (Math.ceil(seconds / 60) !== row.reviewMinutes ||
+        (input.reviewFirst === false && row.reviewMinutes > Math.floor(row.minutes / 2)) ||
+        (input.custom && row.minutes !== input.custom[i])) {
       throw new Error('计划复习时长或分配有误')
     }
   }
@@ -94,10 +96,11 @@ function present(input, plan, tasks, events, locked) {
     const gap = priority.gap === null ? '板块' : '距分项目标差 ' + priority.gap + ' 分，'
     reason = priority.name + gap + '近两周记录错因 ' + priority.errors + ' 条，建议优先练习。'
   }
+  if (plan.source === 'manual') reason = '按你的时间分配安排到期复习和新练习。'
   if (plan.source === 'ai') reason = plan.reason
-  if (locked) reason = '今日计划已开始，新时长明天生效。'
+  if (locked) reason = '今日计划已开始，新时长明天生效。' + (plan.source === 'ai' ? plan.reason : '')
   return { rows, doneTasks, totalTasks, minutes: plan.minutes, reviewMinutes, practiceMinutes: plan.minutes - reviewMinutes,
-    scores, target, reason, locked, mock: !config.baseUrl && plan.source !== 'ai', source: plan.source || 'rule',
+    scores, target, reason, locked, mock: !!plan.local, source: plan.source || 'rule',
     progress: target && scores ? Math.min(100, scores / target * 100) : 0,
     gap: target !== null && scores !== null ? target - scores : null }
 }
@@ -172,7 +175,7 @@ function adopt(candidate) {
 function scorePreview() {
   const { input, state, version } = snapshot()
   if (state.locked || !state.saved || state.previous.input.minutes !== input.minutes) return null
-  const plan = { ...allocate(input), source: 'rule' }
+  const plan = { ...allocate(input), source: 'rule', local: true }
   const changes = plan.sections.map((row, i) =>
     sections[i].name + ' ' + state.saved.sections[i].minutes + ' → ' + row.minutes + ' 分钟')
   return { version, input, plan, changes: changes.join('\n') }
@@ -205,12 +208,16 @@ async function todayPlan(options = {}) {
     input.reviewFirst = reviewFirst
     const basis = saved && previous.retainedScores
       ? { ...previous.input, scores: previous.retainedScores } : saved && previous.input
-    if (options.adjust || !saved || JSON.stringify(input) !== JSON.stringify(basis)) {
+    // 旧版计划没有联机标识。只允许主动重连，绝不因此替换已采纳的 AI 计划。
+    const retryOffline = options.reconnect && saved && saved.source !== 'ai' && !saved.remote
+    if (options.adjust || retryOffline || !saved || JSON.stringify(input) !== JSON.stringify(basis)) {
       try {
         plan = await requestPlan({ ...input, mode: 'rule' })
+        if (config.baseUrl) plan = { ...plan, remote: true }
       } catch (err) {
-        if (options.adjust || !config.baseUrl) throw err
-        plan = { ...allocate(input), source: custom ? 'manual' : 'rule', offline: true }
+        if (!config.baseUrl) throw err
+        plan = { ...allocate(input), source: custom ? 'manual' : 'rule', offline: true,
+          offlineMessage: err.message || '计划服务暂不可用' }
       }
       // 首页与计划页可能同时请求同一份规则，只让最先返回的结果落盘。
       if (!options.adjust && !isCurrent(version)) {
@@ -224,7 +231,9 @@ async function todayPlan(options = {}) {
   }
   const current = snapshot()
   return { ...present(input, plan, tasks, events, locked), custom, reviewFirst, exam: input.exam,
-    version: current.version, reference: current.state.previous.reference || null, offline: !!plan.offline }
+    version: current.version, reference: current.state.previous.reference || null, offline: !!plan.offline,
+    reconnect: !!config.baseUrl && !locked && plan.source !== 'ai' && !plan.remote,
+    offlineMessage: plan.offlineMessage || '' }
 }
 
 module.exports = { isCurrent, pausedSection, scorePreview, applyScore, buildInput, requestPlan, todayPlan, planProgress, recommend, adopt }

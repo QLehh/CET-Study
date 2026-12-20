@@ -3,7 +3,7 @@
     <view wx:for="{{rows}}" wx:key="id" class="row gap line" data-index="{{index}}" bindtap="select">
       <image class="glyph" src="/art/{{index===1?'read':item.id}}.png"/>
       <view class="equal">
-        <view class="strong">{{item.name}} · {{item.exercise}}</view>
+        <view class="strong">{{item.name}} · {{item.practiceMinutes?item.exercise:item.minutes?'仅复习':'今日未安排'}}</view>
         <view class="subtitle">复习 {{item.reviewMinutes}} 分钟 · 新练习 {{item.practiceMinutes}} 分钟</view>
         <view class="link" wx:if="{{item.started || item.completed}}">{{item.practiceDone?'练习已完成':item.started?'继续计时':'已复习 '+item.completed+' 条'}}</view>
       </view>
@@ -29,8 +29,10 @@
     <view wx:if="{{plan.scores===null}}" class="link section" bindtap="score">＋ 录入模考成绩　›</view>
     <view class="between section"><view class="section-title">今天学 {{plan.minutes}} 分钟</view>
       <text class="badge">{{plan.source==='ai'?'✧ AI 推荐':plan.source==='manual'?'手动调整':plan.mock?'本地规则推荐':plan.offline?'离线规则':'按规则推荐'}}</text></view>
+    <view wx:if="{{plan.reconnect}}" class="subtitle section">{{plan.offlineMessage || '当前为本地计算'}}　<text class="link" bindtap="reconnect">重试连接</text></view>
     <view class="notice why">{{plan.reason}}
       <view wx:if="{{!plan.locked && plan.source!=='ai'}}" class="between link strong" bindtap="recommend"><text>✧　{{recommending?'推荐中…':'试试 AI 推荐'}}</text>查看个性化方案　›</view>
+      <view wx:if="{{!plan.locked && plan.source!=='ai'}}" class="mini">推荐会使用分项成绩、目标和学习汇总，不发送笔记原文。</view>
     </view>
     <view wx:if="{{aiError}}" class="danger">{{aiError}}　<text class="link" bindtap="recommend">重试</text>　<text class="link" bindtap="dismiss">使用原计划</text></view>
     <template is="rows" data="{{rows:plan.rows, preview:false}}"/>

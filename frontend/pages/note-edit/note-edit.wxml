@@ -27,6 +27,7 @@
       <view class="section strong">语境原句 <text class="mini">选填</text></view>
       <textarea class="field english" value="{{context}}" data-field="context" bindinput="onInput" maxlength="-1" auto-height placeholder="粘贴看到这个词的原句" placeholder-class="subtitle"/>
       <button class="suggest" bindtap="suggest" disabled="{{!titleCount || titleCount>80 || requesting}}">✧ {{requesting?'补全中…':'AI 补全释义和例句'}}</button>
+      <view class="mini">点击后会将词条和原句发送给模型，请勿填写隐私信息。</view>
       <view wx:if="{{aiError}}" class="danger">{{aiError}}　<text class="link" bindtap="suggest">重试</text></view>
     </block>
     <view class="between section"><text class="strong">笔记内容</text><text class="mini">{{summaryCount}} / 5000 · 核对时显示</text></view>

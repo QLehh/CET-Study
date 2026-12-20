@@ -2,6 +2,8 @@
 const path = require('node:path')
 
 function setup() {
+  // 默认不依赖本机服务，联调用例单独指定地址。
+  require('../frontend/utils/api').config.baseUrl = ''
   const storage = new Map()
   const routes = []
   global.wx = {

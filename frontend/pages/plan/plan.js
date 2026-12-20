@@ -11,6 +11,9 @@ Page({
   onUnload() { this.requestId++; this.dismiss() },
 
   retry() { return this.load(this.pending) },
+  reconnect() {
+    if (!this.data.loading) return this.load({ reconnect: true })
+  },
 
   async load(options) {
     this.dismiss()
